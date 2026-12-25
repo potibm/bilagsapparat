@@ -1,0 +1,43 @@
+issuer: https://dex.bilagsapparat.test/dex
+storage:
+  type: memory
+web:
+  http: 0.0.0.0:5556
+  allowedOrigins: ['https://bilagsapparat.test']
+staticClients:
+- id: react-admin-client
+  redirectURIs:
+  - 'https://bilagsapparat.test/'
+  name: 'Bilagsapparat Admin'
+  public: true
+
+# ---------------------------------------------------------------------------
+# DEV ONLY — local development identity provider.
+#
+# The static users below are well-known development defaults:
+#   login:    admin@example.com  (admin, listed in auth.admins)
+#   login:    user@example.com   (regular user)
+#   password: password           (both)
+#
+# It exists so the OIDC login loop works out of the box after `mise run infra:up`.
+# It is NOT a secret and MUST NOT be reused in any deployed environment.
+# For anything beyond local development, replace `enablePasswordDB` with a real
+# connector (GitHub/Google/LDAP/...) or point `auth.authority` at your own IdP.
+# ---------------------------------------------------------------------------
+enablePasswordDB: true
+staticPasswords:
+- email: "admin@example.com"
+  # bcrypt hash for the password "password"
+  hash: "$2a$10$2b2cU8CPhOTaGrs1HRQuAueS7JTT5ZHsHSzYiFPm1leZck7Mc8T4W"
+  username: "Admin"
+  userID: "08a8684b-db88-4b73-90a9-3cd1661f5466"
+  groups:
+    - "bilagsapparat-admins"
+    - "crew"
+- email: "user@example.com"
+  # bcrypt hash for the password "password"
+  hash: "$2a$10$2b2cU8CPhOTaGrs1HRQuAueS7JTT5ZHsHSzYiFPm1leZck7Mc8T4W"
+  username: "User"
+  userID: "5d0c6e1a-3f7b-4b8e-9c2d-7a1e4f6b8c90"
+  groups:
+    - "crew"

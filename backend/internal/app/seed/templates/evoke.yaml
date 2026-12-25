@@ -1,0 +1,99 @@
+# Master data template "evoke": categories and budget items of Evoke.
+# Generated from BILLING_ACCOUNTS in cat.py (evoke-bilagsapparat-data); keys match the legacy import.
+# Seeded once on first start (when there are no categories); admins maintain it in the UI afterwards.
+categories:
+  - name: "Print, Merch & Compo"
+    items:
+      - { key: print_flyers, name: "Flyers & posters", recurring: true }
+      - { key: print_wristbands, name: "Wristbands", recurring: true }
+      - { key: print_badges, name: "Name tags & badges", recurring: true }
+      - { key: venue_signage, name: "Signage & maps", recurring: true }
+      - { key: merch_shirts, name: "Shirts", recurring: true }
+      - { key: merch_cups, name: "Cups", recurring: true }
+      - { key: compo_prizes, name: "Compo prizes & medals", recurring: true }
+  - name: "Venue & Infrastructure"
+    items:
+      - { key: venue_rent, name: "Venue rent", recurring: true }
+      - { key: table_rental, name: "Table rental", recurring: true }
+      - { key: tent_rental, name: "Tents", recurring: true }
+      - { key: mobile_toilets, name: "Mobile toilets", recurring: true }
+      - { key: toilet_cleaning, name: "Toilet cleaning", recurring: true }
+      - { key: power_distribution, name: "Power distribution", recurring: true }
+      - { key: waste_disposal, name: "Waste disposal", recurring: true }
+      - {
+          key: venue_equipment,
+          name: "Venue equipment (fans etc.)",
+          recurring: true,
+        }
+      - { key: venue_decoration, name: "Decoration", recurring: true }
+      - {
+          key: storage_equipment,
+          name: "Storage (boxes, shelves)",
+          recurring: true,
+        }
+  - name: "Logistics & Vehicles"
+    items:
+      - { key: truck_rental, name: "Truck & van rental", recurring: true }
+      - { key: vehicle_fuel, name: "Fuel", recurring: true }
+  - name: "Tech & Production"
+    items:
+      - { key: sound_equipment, name: "Sound", recurring: true }
+      - { key: lighting_equipment, name: "Lighting", recurring: true }
+      - { key: video_equipment, name: "Video", recurring: true }
+      - { key: network_hardware, name: "Network", recurring: true }
+      - {
+          key: it_hardware,
+          name: "IT hardware (scanners, terminals, radios)",
+          recurring: true,
+        }
+      - {
+          key: power_equipment,
+          name: "Power strips & extensions",
+          recurring: true,
+        }
+  - name: "Consumables & Supplies"
+    items:
+      - { key: gaffer_tape, name: "Gaffer tape", recurring: true }
+      - { key: cable_ties, name: "Cable ties", recurring: true }
+      - { key: ear_plugs, name: "Ear plugs", recurring: true }
+      - {
+          key: office_supplies,
+          name: "Office supplies & copy shop",
+          recurring: true,
+        }
+      - { key: hardware_tools, name: "Tools & hardware store", recurring: true }
+      - {
+          key: sanitation_supplies,
+          name: "Sanitation & hygiene",
+          recurring: true,
+        }
+  - name: "Catering & Crew"
+    items:
+      - { key: visitor_food, name: "Visitor catering", recurring: true }
+      - { key: crew_food, name: "Crew food", recurring: true }
+      - { key: coffee_supplies, name: "Coffee", recurring: true }
+      - { key: beverages_general, name: "Beverages", recurring: true }
+      - { key: catering_equipment, name: "Catering equipment", recurring: true }
+  - name: "Entertainment"
+    items:
+      - {
+          key: entertainment_djs,
+          name: "DJs & artists (incl. travel)",
+          recurring: true,
+        }
+      - { key: entertainment_droneshow, name: "Drone show", recurring: true }
+  - name: "Admin & Fees"
+    items:
+      - {
+          key: insurance_liability,
+          name: "Liability insurance",
+          recurring: true,
+        }
+      - {
+          key: music_licensing,
+          name: "Music licensing (GEMA)",
+          recurring: true,
+        }
+      - { key: bank_fees, name: "Bank fees", recurring: true }
+      - { key: payment_fees, name: "Payment fees", recurring: true }
+      - { key: misc_expenses, name: "Misc", recurring: true, fallback: true }

@@ -1,0 +1,64 @@
+# Example configuration for a Bilagsapparat instance.
+# Secrets (OIDC client secret, Sentry DSN, backup credentials) belong in config.local.yaml or environment variables.
+
+party:
+  name: Example Party
+  logo: /style/logo.svg
+
+locale:
+  ui_language: en
+  export_language: en # sheet/column names of the Excel export
+  number_locale: de-DE
+  currency: EUR
+
+tax:
+  amount_basis: net # net for VAT-registered organizations, gross otherwise
+  vat_rates: [0, 7, 19]
+  default_vat_rate: 19
+
+auth: # keys as in the blueprint (docs/platform/auth.md) …
+  type: oidc
+  name: Rauthy # shown on the login button
+  authority: https://id.example.org/auth/v1
+  client_id: bilagsapparat
+  scope: openid profile email groups # Rauthy only puts groups into the token with this scope
+  groups_claim: groups # … plus the role settings: admins are members of admin_group
+  admin_group: bilagsapparat_admin
+  admins: [] # … or listed here by email / preferred_username / sub
+
+payment_methods:
+  - { key: bank_transfer, label: "Bank transfer" }
+  - { key: debit_card, label: "Debit card" }
+  - { key: paypal, label: "PayPal" }
+
+modules:
+  reimbursements: true
+  cash_register: true
+  sales_reconciliation: true
+  surplus_allocation: true
+  einvoice: true
+
+importers:
+  presale: generic_csv # e.g. pretix | generic_csv | none
+  card: generic_csv # e.g. sumup | zettle | generic_csv | none
+  pos: generic_csv # generic_csv | none
+
+checks:
+  - key: cash_vs_pos # cash taken in (handovers + final count − opening) vs. POS cash sales
+    left: [cash]
+    right: [pos_cash]
+    tolerance_percent: 2
+  - key: card_vs_pos # card payments (e.g. SumUp total) vs. POS card sales
+    left: [card]
+    right: [pos_card]
+    tolerance_percent: 2
+  - key: money_vs_sales
+    left: [cash, card, presale]
+    right: [sales_tickets, sales_merch, presale]
+    tolerance_percent: 2
+
+surplus_allocation:
+  pots: [prize_money, reserve]
+
+seed:
+  template: demoparty-default

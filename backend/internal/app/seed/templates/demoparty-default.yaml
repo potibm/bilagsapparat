@@ -1,0 +1,71 @@
+# Master data template "demoparty-default": a starting point for a new demoparty.
+# Seeded once on first start (when there are no categories); admins maintain it in the UI afterwards.
+# Keys are stable snake_case identifiers — they keep budget items comparable across events.
+categories:
+  - name: Venue
+    items:
+      - { key: venue_rent, name: Venue rent, recurring: true }
+      - { key: cleaning, name: Cleaning, recurring: true }
+      - { key: security, name: Security, recurring: true }
+      - { key: furniture_rental, name: Tables & chairs, recurring: true }
+      - { key: misc_venue, name: Misc (Venue), recurring: true, fallback: true }
+  - name: Technology
+    items:
+      - { key: sound_light, name: Sound & light, recurring: true }
+      - { key: projection, name: Projection & screens, recurring: true }
+      - { key: network, name: Network & internet, recurring: true }
+      - { key: power, name: Power distribution, recurring: true }
+      - {
+          key: misc_equipment,
+          name: Misc (Equipment),
+          recurring: true,
+          fallback: true,
+        }
+  - name: Competitions
+    items:
+      - { key: prizes, name: Prizes, recurring: true }
+      - { key: trophies, name: Trophies, recurring: true }
+      - {
+          key: misc_competitions,
+          name: Misc (Competitions),
+          recurring: true,
+          fallback: true,
+        }
+  - name: Fees & insurance
+    items:
+      - { key: music_licensing, name: Music licensing, recurring: true }
+      - { key: insurance, name: Insurance, recurring: true }
+      - { key: payment_fees, name: Payment fees, recurring: true }
+      - { key: bank_fees, name: Bank fees, recurring: true }
+      - { key: misc_fees, name: Misc (Fees), recurring: true, fallback: true }
+  - name: Marketing & merchandise
+    items:
+      - { key: print, name: Flyers & print, recurring: true }
+      - { key: merchandise, name: Merchandise, recurring: true }
+      - { key: website, name: Website & hosting, recurring: true }
+      - {
+          key: misc_marketing,
+          name: Misc (Marketing),
+          recurring: true,
+          fallback: true,
+        }
+  - name: Logistics
+    items:
+      - { key: truck_rental, name: Truck rental, recurring: true }
+      - { key: travel, name: Travel & fuel, recurring: true }
+      - {
+          key: accommodation,
+          name: Accommodation (crew & guests),
+          recurring: true,
+        }
+      - {
+          key: misc_logistics,
+          name: Misc (Logistics),
+          recurring: true,
+          fallback: true,
+        }
+  - name: Crew & catering
+    items:
+      - { key: crew_catering, name: Crew catering, recurring: true }
+      - { key: crew_shirts, name: Crew shirts, recurring: true }
+      - { key: misc_crew, name: Misc (Crew), recurring: true, fallback: true }
