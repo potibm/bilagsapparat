@@ -94,7 +94,10 @@ jobs:
   # repository variable SONAR_ENABLED=true.
   sonarqube:
     name: SonarQube Analysis
-    if: vars.SONAR_ENABLED == 'true'
+    # Pull requests from forks and Dependabot have no access to SONAR_TOKEN.
+    if: >-
+      vars.SONAR_ENABLED == 'true' && github.actor != 'dependabot[bot]' &&
+      (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-26.04
     needs: test
     permissions:

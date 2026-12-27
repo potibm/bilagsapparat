@@ -93,64 +93,8 @@ that `//go:embed assets` requires to compile. It also copies `backend/.env.examp
 
 Once the stack is running, you can access the applications via:
 
-| Service      | URL                                | Credentials                         |
-| ------------ | ---------------------------------- | ----------------------------------- |
-| Admin UI     | https://bilagsapparat.test         | — (unless `auth` is enabled)        |
-| Dex          | https://dex.bilagsapparat.test     | `admin@example.com` / `password`    |
-| OpenObserve  | https://observe.bilagsapparat.test | `admin@example.com` / `password123` |
-| RedisInsight | https://redis.bilagsapparat.test   | —                                   |
-
-> **These are development defaults, not secrets.** They are hard-coded in `docker-compose.yaml`
-> and `infra/dex-config.yaml` so the stack works immediately after `mise run infra:up`. Replace
-> all of them before using any of this outside local development.
-
-Development ports: frontend `3600`, backend `3601`, OTel gRPC `3617` / HTTP `3618`,
-Redis `3651`.
-
----
-
-## Everyday Commands
-
-```bash
-mise run be:dev      # backend with hot reload (Air)
-mise run fe:dev      # frontend with hot reload (Vite)
-mise run test        # all tests with coverage
-mise run lint        # Go, TypeScript, Prettier, shell, workflows, dotenv
-mise run lint --fix  # same, auto-fixing
-mise run build       # full frontend + backend build into ./dist
-mise run docker:build # container image
-```
-
----
-
-## Where code goes
-
-1. **Models** go into `allModels` in `backend/internal/app/store/gorm/store.go`.
-2. **Endpoints** are registered via the `RegisterAdminRoutes` hook in `backend/internal/app/hub/hub.go`.
-3. **Admin resources** live under `frontend/src/apps/admin/resources/<name>/` and are registered
-   with `<Resource />` in `frontend/src/apps/admin/Admin.tsx`.
-
-Details in [AGENTS.md](AGENTS.md).
-
---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Go module path | `backend/go.mod`, every import in `backend/**/*.go`, `Dockerfile`, `.mise/tasks/build` |
-| Image / bake target | `docker-bake.hcl`, `backend/internal/app/config/config.go` |
-| Local domain | `.mise/tasks/infra/prepare`, `docker-compose.yaml`, `infra/dex-config.yaml`, `infra/traefik-dynamic.yaml`, `backend/config/config.yaml`, `frontend/vite.config.ts` (`allowedHosts`) |
-| Frontend package name/title | `frontend/package.json`, `frontend/package-lock.json`, `frontend/index.html`, `frontend/public/manifest.json` |
-| SonarCloud project | `sonar-project.properties` |
-| OCI image metadata | `docker-bake.hcl`, `.github/workflows/release.yml` |
-
-Then:
-
-1. **Add your models** to `allModels` in `backend/internal/app/store/gorm/store.go`.
-2. **Add your endpoints** via the `RegisterAdminRoutes` hook in `backend/internal/app/hub/hub.go`.
-3. **Add your admin resources** under `frontend/src/apps/admin/resources/<name>/` and register
-   them with `<Resource />` in `frontend/src/apps/admin/Admin.tsx`.
-4. **Rename the CLI binary** in `.mise/tasks/build` and `Dockerfile` if you want a different name.
-5. **Re-issue the local TLS certificates** by removing `infra/.certs/` and re-running
-   `mise run infra:prepare`.
-
----
+| Service | URL | Credentials |
+| ------------ | ----------
 
 ## Logo & Icons
 
@@ -161,6 +105,7 @@ licensed under the MIT License. See `THIRD-PARTY-NOTICES.md` for full attributio
 
 ## Documentation
 
+- [configuration](docs/configuration.md), [data model](docs/data-model.md), [importers](docs/importers.md)
 - [product concept](CONCEPT.md) — details in [docs/](docs/)
 - [architecture and extension points](docs/platform/architecture.md)
 - [platform configuration](docs/platform/configuration.md)
