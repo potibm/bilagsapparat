@@ -4,9 +4,14 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
+  # Disabled until the first release is wanted: any feat/fix commit on main would publish 1.0.0.
+  # Enable by setting the repository variable RELEASE_ENABLED=true, then run the workflow by hand
+  # or push to main.
   generate-version:
+    if: vars.RELEASE_ENABLED == 'true'
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
