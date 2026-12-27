@@ -177,6 +177,7 @@ The server serves `/media` and `/style` as static routes from those directories.
 ## Releasing
 
 - Semantic Release with Angular commit preset (`.releaserc`).
+- No version is published until the repository variable `RELEASE_ENABLED` is `true` (`version.yml`).
 - Docker release triggers on tags matching `[0-9]+.[0-9]+.[0-9]+`.
 - Image is signed with Cosign and attested with SBOM.
 - PR titles are validated by `amannn/action-semantic-pull-request`.
