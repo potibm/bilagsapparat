@@ -93,8 +93,59 @@ that `//go:embed assets` requires to compile. It also copies `backend/.env.examp
 
 Once the stack is running, you can access the applications via:
 
-| Service | URL | Credentials |
-| ------------ | ----------
+| Service      | URL                                | Credentials                         |
+| ------------ | ---------------------------------- | ----------------------------------- |
+| Admin UI     | https://bilagsapparat.test         | — (unless `auth` is enabled)        |
+| Dex          | https://dex.bilagsapparat.test     | `admin@example.com` / `password`    |
+| OpenObserve  | https://observe.bilagsapparat.test | `admin@example.com` / `password123` |
+| RedisInsight | https://redis.bilagsapparat.test   | —                                   |
+
+> **These are development defaults, not secrets.** They are hard-coded in `docker-compose.yaml`
+> and `infra/dex-config.yaml` so the stack works immediately after `mise run infra:up`. Replace
+> all of them before using any of this outside local development.
+
+Development ports: frontend `3600`, backend `3601`, OTel gRPC `3617` / HTTP `3618`,
+Redis `3651`.
+
+---
+
+## Everyday Commands
+
+```bash
+mise run be:dev      # backend with hot reload (Air)
+mise run fe:dev      # frontend with hot reload (Vite)
+mise run test        # all tests with coverage
+mise run lint        # Go, TypeScript, Prettier, shell, workflows, dotenv
+mise run lint --fix  # same, auto-fixing
+mise run build       # full frontend + backend build into ./dist
+mise run docker:build # container image
+```
+
+---
+
+## Running an instance
+
+There is no published image yet. Build it with `mise run docker:build` and start it with your configuration
+mounted at `/app/config` and a volume at `/app/data`, which holds the database and all receipts.
+
+- Start from [docs/config.example.yaml](docs/config.example.yaml); all settings are explained in
+  [docs/configuration.md](docs/configuration.md).
+- **Always configure `auth`** (any OIDC provider, see [docs/platform/auth.md](docs/platform/auth.md)). Without it,
+  everyone who can reach the server is an administrator.
+- Serve it over HTTPS behind a reverse proxy and back up the data volume.
+
+---
+
+## Where code goes
+
+1. **Models** go into `allModels` in `backend/internal/app/store/gorm/store.go`.
+2. **Endpoints** are registered via the `RegisterAdminRoutes` hook in `backend/internal/app/hub/hub.go`.
+3. **Admin resources** live under `frontend/src/apps/admin/resources/<name>/` and are registered
+   with `<Resource />` in `frontend/src/apps/admin/Admin.tsx`.
+
+Details in [AGENTS.md](AGENTS.md).
+
+---
 
 ## Logo & Icons
 
