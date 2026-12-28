@@ -1,6 +1,6 @@
 import type { CornerPoints, ScanicImageSource, Scanner } from "scanic";
 
-// Neural corner detector of scanic, with its model and runtime served from our own origin (see
+// Neural corner detector of scanic, with its model weights served from our own origin (see
 // vite.config.ts). It finds receipts on cluttered tables and in poor light far better than the classical
 // edge detector, which stays the fallback when the model cannot be loaded.
 const ML_OPTIONS = {

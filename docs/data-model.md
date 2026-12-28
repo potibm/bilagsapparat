@@ -102,7 +102,7 @@ or to an event (e.g. the workbook generated at the closing decision). Never over
 
 Receipts come in two ways: "Upload file" takes a file as it is (photos are only downscaled), "Scan receipt"
 opens the phone camera with live receipt detection (scanic, in the browser; its neural detector, with the
-classical edge detector as fallback). The model and ONNX runtime (package `scanic-ml`, about 3.6 MB, pinned to
+classical edge detector as fallback). The model weights (package `scanic-ml`, about 1.7 MB, pinned to
 the version scanic expects) are served by the app itself under `/scanic-ml/`, not from a CDN. After the shot the corners can be
 dragged, and the cut-out, straightened image becomes the receipt. The unprocessed camera frame is kept as a
 second document with `kind = original`; the scan points to it with `original_id`. The original is archived

@@ -13,14 +13,12 @@ const frontendPort = process.env.E2E_PORT
   : 3600;
 const backendTarget = process.env.E2E_API_TARGET || "http://127.0.0.1:3601";
 
-// The neural receipt detector of scanic (model + ONNX runtime, about 3.6 MB) is served from our own origin
+// The neural receipt detector of scanic (model weights, about 1.7 MB) is served from our own origin
 // under /scanic-ml/ instead of a CDN: no third party sees the users, and it works on the venue network. The
 // version must match what the installed scanic expects (ML_ASSETS_VERSION in scanic's mlDetector.js).
 const scanicMlDir = path.resolve(__dirname, "node_modules/scanic-ml/dist");
 const scanicMlFiles: Record<string, string> = {
-  "doccornernet_lean.ort": "application/octet-stream",
-  "ort-wasm-simd-threaded.mjs": "text/javascript",
-  "ort-wasm-simd-threaded.wasm": "application/wasm",
+  "doccornernet_lean.bin": "application/octet-stream",
 };
 
 const scanicMlMissing =
