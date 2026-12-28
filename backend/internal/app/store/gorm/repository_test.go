@@ -2,6 +2,7 @@ package gorm
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -272,4 +273,24 @@ func TestSearchFilters(t *testing.T) {
 	_, total, err = s.ListEvents(ctx, ListQuery{Filters: map[string]string{"q": "2026"}})
 	require.NoError(t, err)
 	assert.EqualValues(t, 1, total)
+}
+
+func TestListByIDsWithoutRange(t *testing.T) {
+	s := newTestStore(t)
+	ctx := adminCtx()
+	category, _, _ := seedBasics(t, s)
+
+	var ids []int64
+
+	for i := range defaultPageSize + 5 {
+		item := MasterBudgetItem{Key: fmt.Sprintf("item_%d", i), Name: "Item", CategoryID: category.ID}
+		require.NoError(t, s.CreateBudgetItem(ctx, &item))
+
+		ids = append(ids, item.ID)
+	}
+
+	items, total, err := s.ListBudgetItems(ctx, ListQuery{IDs: ids})
+	require.NoError(t, err)
+	assert.EqualValues(t, len(ids), total)
+	assert.Len(t, items, len(ids), "React Admin's getMany sends no range and needs every record")
 }
