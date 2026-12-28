@@ -90,13 +90,29 @@ jobs:
   # ==========================================
   # 5. SONARQUBE ANALYSIS
   # ==========================================
-  # Disabled until the SonarCloud project exists; enable by setting the
-  # repository variable SONAR_ENABLED=true.
+  sonar_check:
+    name: Check SonarQube Token
+    runs-on: ubuntu-26.04
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - name: Check if SONAR_TOKEN is set
+        id: check
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
   sonarqube:
     name: SonarQube Analysis
-    if: vars.SONAR_ENABLED == 'true'
+    # Only run where SONAR_TOKEN is available (skips fork and Dependabot PRs).
+    if: needs.sonar_check.outputs.enabled == 'true'
     runs-on: ubuntu-26.04
-    needs: test
+    needs: [test, sonar_check]
     permissions:
       contents: read
     steps:

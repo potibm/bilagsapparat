@@ -123,6 +123,19 @@ mise run docker:build # container image
 
 ---
 
+## Running an instance
+
+There is no published image yet. Build it with `mise run docker:build` and start it with your configuration
+mounted at `/app/config` and a volume at `/app/data`, which holds the database and all receipts.
+
+- Start from [docs/config.example.yaml](docs/config.example.yaml); all settings are explained in
+  [docs/configuration.md](docs/configuration.md).
+- **Always configure `auth`** (any OIDC provider, see [docs/platform/auth.md](docs/platform/auth.md)). Without it,
+  everyone who can reach the server is an administrator.
+- Serve it over HTTPS behind a reverse proxy and back up the data volume.
+
+---
+
 ## Where code goes
 
 1. **Models** go into `allModels` in `backend/internal/app/store/gorm/store.go`.
@@ -131,24 +144,6 @@ mise run docker:build # container image
    with `<Resource />` in `frontend/src/apps/admin/Admin.tsx`.
 
 Details in [AGENTS.md](AGENTS.md).
-
---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Go module path | `backend/go.mod`, every import in `backend/**/*.go`, `Dockerfile`, `.mise/tasks/build` |
-| Image / bake target | `docker-bake.hcl`, `backend/internal/app/config/config.go` |
-| Local domain | `.mise/tasks/infra/prepare`, `docker-compose.yaml`, `infra/dex-config.yaml`, `infra/traefik-dynamic.yaml`, `backend/config/config.yaml`, `frontend/vite.config.ts` (`allowedHosts`) |
-| Frontend package name/title | `frontend/package.json`, `frontend/package-lock.json`, `frontend/index.html`, `frontend/public/manifest.json` |
-| SonarCloud project | `sonar-project.properties` |
-| OCI image metadata | `docker-bake.hcl`, `.github/workflows/release.yml` |
-
-Then:
-
-1. **Add your models** to `allModels` in `backend/internal/app/store/gorm/store.go`.
-2. **Add your endpoints** via the `RegisterAdminRoutes` hook in `backend/internal/app/hub/hub.go`.
-3. **Add your admin resources** under `frontend/src/apps/admin/resources/<name>/` and register
-   them with `<Resource />` in `frontend/src/apps/admin/Admin.tsx`.
-4. **Rename the CLI binary** in `.mise/tasks/build` and `Dockerfile` if you want a different name.
-5. **Re-issue the local TLS certificates** by removing `infra/.certs/` and re-running
-   `mise run infra:prepare`.
 
 ---
 
@@ -161,6 +156,7 @@ licensed under the MIT License. See `THIRD-PARTY-NOTICES.md` for full attributio
 
 ## Documentation
 
+- [configuration](docs/configuration.md), [data model](docs/data-model.md), [importers](docs/importers.md)
 - [product concept](CONCEPT.md) — details in [docs/](docs/)
 - [architecture and extension points](docs/platform/architecture.md)
 - [platform configuration](docs/platform/configuration.md)
