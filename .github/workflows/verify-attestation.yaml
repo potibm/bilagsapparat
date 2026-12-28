@@ -29,7 +29,8 @@ jobs:
         id: digest
         run: |
           IMAGE=${{ env.IMAGE_NAME }}:${{ github.event.inputs.version }}
-          DIGEST=$(docker buildx imagetools inspect "$IMAGE" | grep -m1 Digest | awk '{print $2}')
+          OUTPUT=$(docker buildx imagetools inspect "$IMAGE")
+          DIGEST=$(grep -m1 Digest <<< "$OUTPUT" | awk '{print $2}')
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
 
       - name: Verify SBOM attestation
