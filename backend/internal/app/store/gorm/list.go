@@ -93,7 +93,8 @@ func listRecords[T any](
 
 	limit := q.End - q.Start
 	if limit <= 0 {
-		limit = defaultPageSize
+		// Without a range, a request for certain IDs (React Admin's getMany) gets all of them.
+		limit = max(defaultPageSize, len(q.IDs))
 	}
 
 	page := query.Order(sortColumn + " " + order + ", id ASC").Limit(limit).Offset(max(q.Start, 0))
