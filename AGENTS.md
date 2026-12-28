@@ -59,6 +59,8 @@ Lint everything: `mise run lint`
 Lint with auto-fix: `mise run lint --fix`
 
 Full build into `./dist`: `mise run build`  
+README screenshots: `mise run docs:screenshots` (Playwright, `frontend/e2e/`; starts its own servers on ports
+4100/4101 with a fresh database, copies the PNGs to `docs/screenshots/`)  
 Docker image: `mise run docker:build` (buildx builder `bilagsapparat-builder`)
 
 ---

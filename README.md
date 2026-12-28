@@ -123,6 +123,20 @@ mise run docker:build # container image
 
 ---
 
+## Screenshots
+
+All data shown is made up. `mise run docs:screenshots` takes the pictures again.
+
+| Event budget                                                                        | Receipt review                                                                   |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| ![Budget of an event with forecast and actual amounts](docs/screenshots/budget.png) | ![Expense with its receipt, waiting for review](docs/screenshots/expense.png)    |
+| **Closing**                                                                         | **Statistics**                                                                   |
+| ![Closing with shift handovers and income](docs/screenshots/closing.png)            | ![Income, expenses and surplus over all events](docs/screenshots/statistics.png) |
+
+<img src="docs/screenshots/quick.png" alt="Capturing a receipt on a phone" width="300">
+
+---
+
 ## Running an instance
 
 There is no published image yet. Build it with `mise run docker:build` and start it with your configuration

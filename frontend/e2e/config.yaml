@@ -1,0 +1,17 @@
+# Configuration of the throwaway instance the README screenshots are taken from (see serve-backend.sh).
+# No auth section: every request is an anonymous admin.
+app:
+  cors_allow_origins: http://localhost:4100
+  frontend_url: http://localhost:4100
+
+party:
+  name: Example Party
+
+locale:
+  ui_language: en
+  export_language: en
+  number_locale: en-GB
+  currency: EUR
+
+seed:
+  template: demoparty-default

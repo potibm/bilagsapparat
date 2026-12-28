@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#MISE description="Take the README screenshots with Playwright and copy them to docs/screenshots/"
+#MISE depends=["be:setup"]
+
+set -e
+
+cd frontend
+
+npx playwright install chromium
+
+echo "🧹 Removing old screenshots..."
+rm -rf docs-screenshots
+
+echo "📸 Taking screenshots..."
+npx playwright test
+
+echo "📁 Copying screenshots to docs/screenshots/..."
+mkdir -p ../docs/screenshots
+cp docs-screenshots/*.png ../docs/screenshots/
