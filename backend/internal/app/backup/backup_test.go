@@ -129,4 +129,15 @@ func TestRunFailures(t *testing.T) {
 
 		require.ErrorContains(t, err, "copying the uploads")
 	})
+
+	t.Run("a receipt cannot be written", func(t *testing.T) {
+		data, target := database(t), t.TempDir()
+		write(t, filepath.Join(data, "uploads", "ab", "one.pdf"), "one")
+		require.NoError(t, os.MkdirAll(filepath.Join(target, "uploads", "ab", "one.pdf.partial"), 0o750))
+
+		_, err := Run(ctx, data, "app", target, now)
+
+		require.ErrorContains(t, err, "copying the uploads")
+		assert.NoFileExists(t, filepath.Join(target, "uploads", "ab", "one.pdf"))
+	})
 }
