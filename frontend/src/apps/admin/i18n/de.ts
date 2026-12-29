@@ -11,6 +11,7 @@ export const de: AppMessages = {
         vendor_id: "Lieferant",
         vendor_name: "Lieferant",
         event_budget_item_id: "Budgetposten",
+        submitted_by_name: "Eingereicht von",
         budget_item_name: "Budgetposten",
         description: "Beschreibung",
         invoice_number: "Rechnungsnummer",
@@ -169,6 +170,11 @@ export const de: AppMessages = {
       snake_case: "Bitte snake_case: a-z, 0-9 und _",
     },
     expense: {
+      submitted_by: "Eingereicht von %{name}",
+      pay_to: "Auszahlung an",
+      payout_missing: "Keine Zahlungsdaten hinterlegt.",
+      payout_from_profile:
+        "Aus dem aktuellen Profil; beim Einreichen waren keine hinterlegt.",
       paid_how: "Bezahlt wie",
       vat_rate: "Steuersatz",
       net: "Netto",

@@ -3,6 +3,7 @@ package gorm
 import (
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -41,6 +42,22 @@ func TestExpenses(t *testing.T) {
 	assert.Equal(t, event.ID, invoice.EventID, "event comes from the budget item")
 	assert.EqualValues(t, 60000, invoice.NetAmount)
 	assert.EqualValues(t, 70200, invoice.GrossAmount)
+
+	t.Run("names the submitter", func(t *testing.T) {
+		user, err := s.UpsertUser(ctx, UserIdentity{Subject: "bo", Name: "Bo Member"}, time.Now())
+		require.NoError(t, err)
+
+		submitted := newExpense(ExpenseTaxLine{TaxRateBP: 1900, NetAmount: 100, TaxAmount: 19})
+		submitted.SubmittedByID = &user.ID
+		require.NoError(t, s.CreateExpense(ctx, &submitted))
+		assert.Equal(t, "Bo Member", submitted.SubmittedByName)
+
+		loaded, err := s.GetExpense(ctx, invoice.ID)
+		require.NoError(t, err)
+		assert.Empty(t, loaded.SubmittedByName, "entered by an admin")
+
+		require.NoError(t, s.DeleteExpense(ctx, submitted.ID))
+	})
 
 	t.Run("needs a tax line and a known budget item", func(t *testing.T) {
 		empty := newExpense()

@@ -478,6 +478,18 @@ func TestQuickCapture(t *testing.T) {
 		assert.Contains(t, body, `"content_type":"image/jpeg"`)
 	})
 
+	t.Run("admins see who submitted and where to pay", func(t *testing.T) {
+		a.identity = admin
+		defer func() { a.identity = member }()
+
+		for _, path := range []string{"/api/admin/expenses/1", "/api/admin/expenses"} {
+			w := a.do(http.MethodGet, path, nil)
+			require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+			assert.Contains(t, w.Body.String(), `"submitted_by_name":"`+member.Name+`"`)
+			assert.Contains(t, w.Body.String(), `"iban":"DE89370400440532013000"`)
+		}
+	})
+
 	t.Run("paid by the organization needs a known method", func(t *testing.T) {
 		w := a.upload("/api/me/expenses", fields("org"), "", nil)
 		assert.Equal(t, http.StatusBadRequest, w.Code)

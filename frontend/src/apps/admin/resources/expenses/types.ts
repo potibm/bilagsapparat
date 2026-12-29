@@ -37,6 +37,8 @@ export interface Expense {
   payee_iban: string;
   payment_reference: string;
   payout_snapshot: { iban: string; name: string; paypal: string } | null;
+  submitted_by_id: number | null;
+  submitted_by_name: string;
   source: "app" | "import";
   tax_lines: TaxLine[];
   documents: DocumentRecord[];

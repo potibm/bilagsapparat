@@ -64,6 +64,7 @@ type Expense struct {
 	ImportRef         string           `json:"-"                    gorm:"index"`
 	BudgetItemName    string           `json:"budget_item_name"     gorm:"-"`
 	VendorName        string           `json:"vendor_name"          gorm:"-"`
+	SubmittedByName   string           `json:"submitted_by_name"    gorm:"-"`
 	TaxLines          []ExpenseTaxLine `json:"tax_lines"            gorm:"constraint:OnDelete:CASCADE"`
 	Documents         []Document       `json:"documents"            gorm:"constraint:OnDelete:RESTRICT"`
 }
