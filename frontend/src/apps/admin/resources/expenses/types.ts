@@ -79,7 +79,17 @@ export const originalOf = (
     ? (record.documents ?? []).find((d) => d.id === document.original_id)
     : undefined;
 
-// The API computes VAT from net and rate; the form never sends a (possibly stale) tax amount.
+// VAT of a net amount, rounded like the server does it.
+export const taxFromNet = (net: number, rateBp: number) =>
+  Math.round((net * rateBp) / 10000);
+
+// The VAT of a line as stored or typed; without one it is computed. It can differ by a cent from the computed
+// value: a receipt over 42.50 at 19 % is 35.71 net and 6.79 VAT.
+export const lineTax = (line: Partial<TaxLine> | undefined) =>
+  line?.tax_amount ?? taxFromNet(line?.net_amount ?? 0, line?.tax_rate_bp ?? 0);
+
+// The form keeps the VAT of a line up to date (it follows net and rate when they are edited), so it is sent
+// along; without it the server computes it.
 export const toExpenseRequest = (data: Partial<Expense>) => ({
   event_budget_item_id: data.event_budget_item_id,
   vendor_id: data.vendor_id || null,
@@ -95,5 +105,6 @@ export const toExpenseRequest = (data: Partial<Expense>) => ({
   tax_lines: (data.tax_lines ?? []).map((line) => ({
     tax_rate_bp: line.tax_rate_bp,
     net_amount: line.net_amount,
+    tax_amount: line.tax_amount ?? undefined,
   })),
 });

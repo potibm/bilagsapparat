@@ -11,18 +11,21 @@ import {
   TextInput,
   required,
   useCreate,
+  useSourceContext,
   useDataProvider,
   useRecordContext,
   useTranslate,
 } from "react-admin";
 import { Box, Typography } from "@mui/material";
 import { useAppConfig } from "@core/config/useConfig";
-import { formatMoney } from "@core/money/money";
+import { formatMoney, unitsToCents } from "@core/money/money";
 import { MoneyInput } from "../../components/inputs/MoneyInput";
 import type { AppDataProvider } from "../../providers/dataProvider";
 import {
   isSettled,
+  lineTax,
   paymentStatusChoices,
+  taxFromNet,
   type Expense,
   type PaymentStatus,
   type TaxLine,
@@ -113,6 +116,50 @@ const VendorSuggestions = () => {
   return null;
 };
 
+// One VAT rate: the VAT follows rate and net when one of them is edited, and can be corrected by hand to what
+// the receipt says. Loading a record changes nothing.
+const TaxLineInputs = ({
+  rateChoices,
+}: {
+  rateChoices: { id: number; name: string }[];
+}) => {
+  const sourceContext = useSourceContext();
+  const { getValues, setValue } = useFormContext();
+
+  // The changed value comes from the input: NumberInput calls onChange before the form has the new value.
+  const updateTax = (changed: { net?: number | null; rate?: number }) => {
+    const value = (field: string) =>
+      (getValues(sourceContext.getSource(field)) as number | null) ?? 0;
+    const net = "net" in changed ? changed.net : value("net_amount");
+    const rate = changed.rate ?? value("tax_rate_bp");
+    setValue(
+      sourceContext.getSource("tax_amount"),
+      taxFromNet(net ?? 0, rate),
+      { shouldDirty: true },
+    );
+  };
+
+  return (
+    <>
+      <SelectInput
+        source="tax_rate_bp"
+        label="app.expense.vat_rate"
+        choices={rateChoices}
+        translateChoice={false}
+        validate={required()}
+        onChange={(e) => updateTax({ rate: Number(e.target.value) })}
+      />
+      <MoneyInput
+        source="net_amount"
+        label="app.expense.net"
+        validate={required()}
+        onChange={(e) => updateTax({ net: unitsToCents(e.target.value) })}
+      />
+      <MoneyInput source="tax_amount" label="app.expense.vat_amount" />
+    </>
+  );
+};
+
 const TaxLineTotals = () => {
   const { locale } = useAppConfig();
   const translate = useTranslate();
@@ -122,12 +169,7 @@ const TaxLineTotals = () => {
       {({ formData }) => {
         const lines = (formData.tax_lines ?? []) as TaxLine[];
         const net = lines.reduce((sum, l) => sum + (l?.net_amount ?? 0), 0);
-        const tax = lines.reduce(
-          (sum, l) =>
-            sum +
-            Math.round(((l?.net_amount ?? 0) * (l?.tax_rate_bp ?? 0)) / 10000),
-          0,
-        );
+        const tax = lines.reduce((sum, l) => sum + lineTax(l), 0);
         const money = (v: number) =>
           formatMoney(v, locale.number_locale, locale.currency);
         return (
@@ -194,18 +236,7 @@ export const ExpenseInputs = () => {
         ]}
       >
         <SimpleFormIterator inline disableReordering>
-          <SelectInput
-            source="tax_rate_bp"
-            label="app.expense.vat_rate"
-            choices={rateChoices}
-            translateChoice={false}
-            validate={required()}
-          />
-          <MoneyInput
-            source="net_amount"
-            label="app.expense.net"
-            validate={required()}
-          />
+          <TaxLineInputs rateChoices={rateChoices} />
         </SimpleFormIterator>
       </ArrayInput>
       <TaxLineTotals />
