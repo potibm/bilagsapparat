@@ -307,6 +307,9 @@ func TestLockedEventDocuments(t *testing.T) {
 
 	w = a.do(http.MethodGet, fmt.Sprintf("/api/admin/expenses/%d", id), nil)
 	assert.NotContains(t, w.Body.String(), "wrong file")
+
+	w = a.do(http.MethodPost, "/api/admin/documents/999/void", map[string]any{"reason": "wrong file"})
+	assert.Equal(t, http.StatusNotFound, w.Code, w.Body.String())
 }
 
 // uploadScan posts a scanned receipt together with its original photo.

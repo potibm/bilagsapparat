@@ -395,23 +395,12 @@ func (h *Handler) voidDocument(c *gin.Context) {
 
 // ensureDocumentEditable is ensureEventEditable for the event of the document's expense.
 func (h *Handler) ensureDocumentEditable(c *gin.Context, documentID int64) bool {
-	document, err := h.store.GetDocument(c.Request.Context(), documentID)
+	eventID, err := h.store.DocumentEventID(c.Request.Context(), documentID)
 	if err != nil {
 		h.respondStoreError(c, err)
 
 		return false
 	}
 
-	if document.ExpenseID == nil {
-		return true
-	}
-
-	expense, err := h.store.GetExpense(c.Request.Context(), *document.ExpenseID)
-	if err != nil {
-		h.respondStoreError(c, err)
-
-		return false
-	}
-
-	return h.ensureEventEditable(c, expense.EventID)
+	return h.ensureEventEditable(c, eventID)
 }
