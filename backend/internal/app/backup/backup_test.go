@@ -75,3 +75,58 @@ func TestRunWithoutDatabase(t *testing.T) {
 	require.Error(t, err)
 	assert.NoFileExists(t, filepath.Join(data, "app.db"), "no empty database is created")
 }
+
+// A failed backup must say so and must not leave something that looks like a complete snapshot.
+func TestRunFailures(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 8, 1, 12, 0, 0, 0, time.UTC)
+	snapshot := "app-20260801-120000.db"
+
+	database := func(t *testing.T) string {
+		t.Helper()
+
+		data := t.TempDir()
+		require.NoError(t, open(t, filepath.Join(data, "app.db")).Exec("CREATE TABLE t (x)").Error)
+
+		return data
+	}
+
+	t.Run("target is a file", func(t *testing.T) {
+		target := filepath.Join(t.TempDir(), "file")
+		write(t, target, "x")
+
+		_, err := Run(ctx, database(t), "app", target, now)
+
+		require.ErrorContains(t, err, "creating the backup directory")
+	})
+
+	t.Run("damaged database", func(t *testing.T) {
+		data, target := t.TempDir(), t.TempDir()
+		write(t, filepath.Join(data, "app.db"), "this is not a database, just a long enough line of text")
+
+		_, err := Run(ctx, data, "app", target, now)
+
+		require.Error(t, err)
+		assert.NoFileExists(t, filepath.Join(target, snapshot))
+	})
+
+	t.Run("leftover of an interrupted run", func(t *testing.T) {
+		target := t.TempDir()
+		write(t, filepath.Join(target, snapshot+".partial"), "half")
+
+		_, err := Run(ctx, database(t), "app", target, now)
+
+		require.NoError(t, err)
+		assert.NoFileExists(t, filepath.Join(target, snapshot+".partial"))
+	})
+
+	t.Run("uploads cannot be written", func(t *testing.T) {
+		data, target := database(t), t.TempDir()
+		write(t, filepath.Join(data, "uploads", "ab", "one.pdf"), "one")
+		write(t, filepath.Join(target, "uploads"), "a file in the way")
+
+		_, err := Run(ctx, data, "app", target, now)
+
+		require.ErrorContains(t, err, "copying the uploads")
+	})
+}
