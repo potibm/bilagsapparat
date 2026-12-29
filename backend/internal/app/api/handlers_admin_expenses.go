@@ -366,6 +366,8 @@ type VoidRequest struct {
 	Reason string `json:"reason" binding:"required,max=200"`
 }
 
+// voidDocument takes a document out of the books. Unlike an upload (a receipt may arrive late), this is refused
+// for a locked event.
 func (h *Handler) voidDocument(c *gin.Context) {
 	id, ok := parseID(c)
 	if !ok {
@@ -377,6 +379,10 @@ func (h *Handler) voidDocument(c *gin.Context) {
 		return
 	}
 
+	if !h.ensureDocumentEditable(c, id) {
+		return
+	}
+
 	document, err := h.store.VoidDocument(c.Request.Context(), id, request.Reason)
 	if err != nil {
 		h.respondStoreError(c, err)
@@ -385,4 +391,27 @@ func (h *Handler) voidDocument(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, document)
+}
+
+// ensureDocumentEditable is ensureEventEditable for the event of the document's expense.
+func (h *Handler) ensureDocumentEditable(c *gin.Context, documentID int64) bool {
+	document, err := h.store.GetDocument(c.Request.Context(), documentID)
+	if err != nil {
+		h.respondStoreError(c, err)
+
+		return false
+	}
+
+	if document.ExpenseID == nil {
+		return true
+	}
+
+	expense, err := h.store.GetExpense(c.Request.Context(), *document.ExpenseID)
+	if err != nil {
+		h.respondStoreError(c, err)
+
+		return false
+	}
+
+	return h.ensureEventEditable(c, expense.EventID)
 }
