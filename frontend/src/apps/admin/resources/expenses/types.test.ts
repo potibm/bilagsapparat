@@ -3,23 +3,34 @@ import {
   activeDocuments,
   isSettled,
   isTransferOpen,
+  lineTax,
   toExpenseRequest,
 } from "./types";
 
 describe("expense helpers", () => {
-  it("drops tax amounts and empty dates from the request", () => {
+  it("keeps the tax amounts and drops empty dates from the request", () => {
     const request = toExpenseRequest({
       event_budget_item_id: 3,
       payment_status: "invoice_open",
       date: "",
-      tax_lines: [{ tax_rate_bp: 1900, net_amount: 1000, tax_amount: 190 }],
+      tax_lines: [
+        // 42.50 gross: the VAT is not what net × rate gives
+        { tax_rate_bp: 1900, net_amount: 3571, tax_amount: 679 },
+      ],
     });
 
     expect(request.tax_lines).toEqual([
-      { tax_rate_bp: 1900, net_amount: 1000 },
+      { tax_rate_bp: 1900, net_amount: 3571, tax_amount: 679 },
     ]);
     expect(request.date).toBeNull();
     expect(request.vendor_id).toBeNull();
+  });
+
+  it("computes the VAT only where a line has none", () => {
+    expect(
+      lineTax({ tax_rate_bp: 1900, net_amount: 3571, tax_amount: 679 }),
+    ).toBe(679);
+    expect(lineTax({ tax_rate_bp: 1900, net_amount: 3571 })).toBe(678);
   });
 
   it("never sends review or transfer state with the form", () => {

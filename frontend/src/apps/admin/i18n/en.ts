@@ -171,6 +171,7 @@ export const en = {
       paid_how: "Paid how",
       vat_rate: "VAT rate",
       net: "Net",
+      vat_amount: "VAT",
       totals: "Net %{net} · VAT %{tax} ·",
       gross_total: "Gross %{gross}",
       helper_settled: "Paid — use “Mark as unpaid” to change",

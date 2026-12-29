@@ -172,6 +172,7 @@ export const de: AppMessages = {
       paid_how: "Bezahlt wie",
       vat_rate: "Steuersatz",
       net: "Netto",
+      vat_amount: "USt.",
       totals: "Netto %{net} · USt. %{tax} ·",
       gross_total: "Brutto %{gross}",
       helper_settled: "Bezahlt — zum Ändern „Als unbezahlt markieren“",
