@@ -117,6 +117,7 @@ func Execute() error {
 
 	databaseCmd := NewDatabaseCmd()
 	databaseCmd.AddCommand(
+		NewDatabaseBackupCmd(),
 		NewDatabaseResetCmd(),
 		NewDatabaseSeedCmd(),
 	)

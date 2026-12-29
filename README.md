@@ -146,7 +146,8 @@ mounted at `/app/config` and a volume at `/app/data`, which holds the database a
   [docs/configuration.md](docs/configuration.md).
 - **Always configure `auth`** (any OIDC provider, see [docs/platform/auth.md](docs/platform/auth.md)). Without it,
   everyone who can reach the server is an administrator.
-- Serve it over HTTPS behind a reverse proxy and back up the data volume.
+- Serve it over HTTPS behind a reverse proxy.
+- Back up the database and receipts with `database backup`, see [Backup and restore](docs/backup.md).
 
 ---
 

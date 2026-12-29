@@ -38,7 +38,8 @@ RUN apk update --no-cache && \
     apk add --no-cache ca-certificates bash tzdata && \
     adduser -D -h /app -s /bin/bash appuser
 
-RUN mkdir -p /app/data && chown -R appuser:appuser /app
+# data/ holds the database and receipts; backups/ is where to mount the target of `database backup`
+RUN mkdir -p /app/data /app/backups && chown -R appuser:appuser /app
 
 # Copy backend build
 COPY --from=backend-build --chown=appuser:appuser /app/backend/bilagsapparat ./bilagsapparat

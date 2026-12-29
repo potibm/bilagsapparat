@@ -17,7 +17,7 @@ tax lines, vendors (master data) and documents (upload under `data/uploads/`, se
 deleted — only voided), admin review, mobile quick capture (`/quick`), "my expenses", users (synced from
 the token) with payout details; closing (income sources with generic presale CSV import, cash register, shift
 handovers, checks, surplus decision per pot), statistics over all events (`/statistics`: results, costs per
-category and budget item, forecast vs. actual; charts with Recharts) and the Excel workbook / accountant ZIP export; CLI `database seed [--test-data]` and `import legacy <csv>` (see
+category and budget item, forecast vs. actual; charts with Recharts) and the Excel workbook / accountant ZIP export; CLI `database seed [--test-data]`, `database backup <dir>` (see `docs/backup.md`) and `import legacy <csv>` (see
 `docs/importers.md`). Not yet: POS sales counts and sales reconciliation — see
 `docs/data-model.md`. `CONCEPT.md` is the **product concept**; product details live in `docs/`.
 `docs/platform/` documents the platform inherited from the blueprint. Check before assuming a model,
