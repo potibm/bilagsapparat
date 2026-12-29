@@ -10,6 +10,7 @@ export const en = {
         vendor_id: "Vendor",
         vendor_name: "Vendor",
         event_budget_item_id: "Budget item",
+        submitted_by_name: "Submitted by",
         budget_item_name: "Budget item",
         description: "Description",
         invoice_number: "Invoice number",
@@ -168,6 +169,11 @@ export const en = {
       snake_case: "Use snake_case: a-z, 0-9 and _",
     },
     expense: {
+      submitted_by: "Submitted by %{name}",
+      pay_to: "Pay to",
+      payout_missing: "No payout details stored.",
+      payout_from_profile:
+        "From the current profile; none were stored at submission.",
       paid_how: "Paid how",
       vat_rate: "VAT rate",
       net: "Net",

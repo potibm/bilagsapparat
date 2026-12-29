@@ -94,6 +94,7 @@ export const ExpenseList = () => (
       <TextField source="vendor_name" />
       <TextField source="description" />
       <TextField source="budget_item_name" />
+      <TextField source="submitted_by_name" sortable={false} />
       <MoneyField source="gross_amount" />
       <MoneyField source="net_amount" />
       <SelectField source="payment_status" choices={paymentStatusChoices} />

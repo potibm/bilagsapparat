@@ -23,6 +23,7 @@ import type {
   AppDataProvider,
   ExpenseAction,
 } from "../../providers/dataProvider";
+import { PayoutDetails } from "./PayoutDetails";
 import {
   isSettled,
   isTransferOpen,
@@ -144,6 +145,19 @@ export const StatusPanel = () => {
             >
               {translate("app.expense.waiting")}
             </Alert>
+          )}
+
+          {record.submitted_by_name && (
+            <Typography variant="body2">
+              {translate("app.expense.submitted_by", {
+                name: record.submitted_by_name,
+              })}
+            </Typography>
+          )}
+
+          {(record.payment_status === "reimbursement_pending" ||
+            record.payment_status === "reimbursed") && (
+            <PayoutDetails record={record} />
           )}
 
           <Stack

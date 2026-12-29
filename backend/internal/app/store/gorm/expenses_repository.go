@@ -353,6 +353,10 @@ func (s *Store) fillExpenseNames(ctx context.Context, expenses []*Expense) error
 		}
 	}
 
+	if err := s.fillSubmitterNames(ctx, expenses); err != nil {
+		return err
+	}
+
 	if len(vendorIDs) == 0 {
 		return nil
 	}
@@ -370,6 +374,29 @@ func (s *Store) fillExpenseNames(ctx context.Context, expenses []*Expense) error
 	for _, expense := range expenses {
 		if expense.VendorID != nil {
 			expense.VendorName = vendorNames[*expense.VendorID]
+		}
+	}
+
+	return nil
+}
+
+func (s *Store) fillSubmitterNames(ctx context.Context, expenses []*Expense) error {
+	ids := []int64{}
+
+	for _, expense := range expenses {
+		if expense.SubmittedByID != nil {
+			ids = append(ids, *expense.SubmittedByID)
+		}
+	}
+
+	names, err := s.userNames(ctx, ids)
+	if err != nil {
+		return err
+	}
+
+	for _, expense := range expenses {
+		if expense.SubmittedByID != nil {
+			expense.SubmittedByName = names[*expense.SubmittedByID]
 		}
 	}
 

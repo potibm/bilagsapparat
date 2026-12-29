@@ -167,6 +167,11 @@ func (s *Store) exportUsers(ctx context.Context, expenses []Expense) (map[int64]
 		}
 	}
 
+	return s.userNames(ctx, ids)
+}
+
+// userNames maps user IDs to names, including users that are gone.
+func (s *Store) userNames(ctx context.Context, ids []int64) (map[int64]string, error) {
 	users := map[int64]string{}
 	if len(ids) == 0 {
 		return users, nil
