@@ -412,6 +412,26 @@ func (s *Store) GetDocument(ctx context.Context, id int64) (*Document, error) {
 	return getRecord[Document](ctx, s.db, id)
 }
 
+// DocumentEventID is the event of the expense a document belongs to.
+func (s *Store) DocumentEventID(ctx context.Context, documentID int64) (int64, error) {
+	var eventID int64
+
+	result := s.db.WithContext(ctx).Model(&Document{}).
+		Joins("JOIN expenses ON expenses.id = documents.expense_id").
+		Where("documents.id = ?", documentID).
+		Select("expenses.event_id").
+		Scan(&eventID)
+	if result.Error != nil {
+		return 0, fmt.Errorf("looking up the event of document %d: %w", documentID, result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return 0, ErrNotFound
+	}
+
+	return eventID, nil
+}
+
 // DocumentsBySHA256 returns the non-voided documents with that content hash (duplicate detection).
 func (s *Store) DocumentsBySHA256(ctx context.Context, sha string) ([]Document, error) {
 	var documents []Document

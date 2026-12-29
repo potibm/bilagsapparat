@@ -302,3 +302,34 @@ func TestVendors(t *testing.T) {
 		assert.ErrorIs(t, s.DeleteVendor(ctx, hall.ID), ErrInUse)
 	})
 }
+
+func TestDocumentEventID(t *testing.T) {
+	s := newTestStore(t)
+	ctx := adminCtx()
+	_, rent, _ := seedBasics(t, s)
+
+	event := Event{Name: "Party 2026", Year: 2026}
+	require.NoError(t, s.CreateEvent(ctx, &event))
+
+	budget := EventBudgetItem{EventID: event.ID, MasterBudgetItemID: rent.ID}
+	require.NoError(t, s.CreateEventBudgetItem(ctx, &budget))
+
+	expense := Expense{
+		EventBudgetItemID: budget.ID,
+		ReviewStatus:      ReviewSubmitted,
+		PaymentStatus:     PaymentInvoiceOpen,
+		Source:            SourceApp,
+		TaxLines:          []ExpenseTaxLine{{TaxRateBP: 1900, NetAmount: 100, TaxAmount: 19}},
+	}
+	require.NoError(t, s.CreateExpense(ctx, &expense))
+
+	document := Document{ExpenseID: &expense.ID, FileName: "a.pdf", SHA256: "abc", StoragePath: "a.pdf"}
+	require.NoError(t, s.CreateDocument(ctx, &document))
+
+	eventID, err := s.DocumentEventID(ctx, document.ID)
+	require.NoError(t, err)
+	assert.Equal(t, event.ID, eventID)
+
+	_, err = s.DocumentEventID(ctx, 999)
+	require.ErrorIs(t, err, ErrNotFound)
+}

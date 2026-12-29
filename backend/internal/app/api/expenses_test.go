@@ -283,6 +283,35 @@ func TestExpenseStatusActions(t *testing.T) {
 	})
 }
 
+func TestLockedEventDocuments(t *testing.T) {
+	a := newTestAPI(t, admin)
+	eventID, rentBudgetID, _ := setupBudget(a)
+	id := a.create("/api/admin/expenses", map[string]any{
+		"event_budget_item_id": rentBudgetID, "gross_amount": 11900, "payment_status": "invoice_open",
+	})
+	upload := fmt.Sprintf("/api/admin/expenses/%d/documents", id)
+
+	w := a.upload(upload, nil, "IMG_0001.jpg", jpegBytes)
+	require.Equal(t, http.StatusCreated, w.Code, w.Body.String())
+	void := fmt.Sprintf("/api/admin/documents/%d/void", decode[struct{ ID int64 }](t, w).ID)
+
+	w = a.do(http.MethodPut, fmt.Sprintf("/api/admin/events/%d", eventID),
+		map[string]any{"name": "Party 2026", "year": 2026, "status": "locked"})
+	require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+
+	w = a.upload(upload, nil, "invoice.pdf", pdfBytes)
+	assert.Equal(t, http.StatusCreated, w.Code, "a late receipt can still be attached")
+
+	w = a.do(http.MethodPost, void, map[string]any{"reason": "wrong file"})
+	assert.Equal(t, http.StatusConflict, w.Code, w.Body.String())
+
+	w = a.do(http.MethodGet, fmt.Sprintf("/api/admin/expenses/%d", id), nil)
+	assert.NotContains(t, w.Body.String(), "wrong file")
+
+	w = a.do(http.MethodPost, "/api/admin/documents/999/void", map[string]any{"reason": "wrong file"})
+	assert.Equal(t, http.StatusNotFound, w.Code, w.Body.String())
+}
+
 // uploadScan posts a scanned receipt together with its original photo.
 func (a *testAPI) uploadScan(path string, scan, original []byte) *httptest.ResponseRecorder {
 	a.t.Helper()
