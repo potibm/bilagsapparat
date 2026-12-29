@@ -213,6 +213,7 @@ This project is licensed under MIT. Below are the licenses of the dependencies u
 | @oxc-parser/binding-darwin-arm64@0.112.0                  | [MIT](https://github.com/oxc-project/oxc)                                    |
 | @oxc-project/types@0.112.0                                | [MIT](https://github.com/oxc-project/oxc)                                    |
 | @oxc-project/types@0.164.0                                | [MIT](https://github.com/oxc-project/oxc)                                    |
+| @playwright/test@1.66.1                                   | [Apache-2.0](https://github.com/microsoft/playwright)                        |
 | @popperjs/core@2.11.8                                     | [MIT](https://github.com/popperjs/popper-core)                               |
 | @reduxjs/toolkit@2.16.0                                   | [MIT](https://github.com/reduxjs/redux-toolkit)                              |
 | @rolldown/binding-darwin-arm64@1.6.0                      | [MIT](https://github.com/rolldown/rolldown)                                  |
@@ -577,6 +578,8 @@ This project is licensed under MIT. Below are the licenses of the dependencies u
 | path-type@4.0.0                                           | [MIT](https://github.com/sindresorhus/path-type)                             |
 | picocolors@1.1.1                                          | [ISC](https://github.com/alexeyraspopov/picocolors)                          |
 | picomatch@4.0.7                                           | [MIT](https://github.com/micromatch/picomatch)                               |
+| playwright-core@1.66.1                                    | [Apache-2.0](https://github.com/microsoft/playwright)                        |
+| playwright@1.66.1                                         | [Apache-2.0](https://github.com/microsoft/playwright)                        |
 | postcss@8.5.35                                            | [MIT](https://github.com/postcss/postcss)                                    |
 | prelude-ls@1.2.1                                          | [MIT](https://github.com/gkz/prelude-ls)                                     |
 | prettier@3.10.3                                           | [MIT](https://github.com/prettier/prettier)                                  |
@@ -717,6 +720,7 @@ This project is licensed under MIT. Below are the licenses of the dependencies u
 
 ## Assets
 
-| Package                                                            | License                                                               |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| Logo Icon "Receipt" by [Phosphor Icons](https://phosphoricons.com) | [MIT](https://github.com/phosphor-icons/homepage/blob/master/LICENSE) |
+| Package                                                                                                                         | License                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Logo Icon "Receipt" by [Phosphor Icons](https://phosphoricons.com)                                                              | [MIT](https://github.com/phosphor-icons/homepage/blob/master/LICENSE)                                                                     |
+| DocCornerNet LEAN model weights ([scanic-ml](https://github.com/marquaye/scanic/tree/main/scanic-ml), receipt corner detection) | MIT as declared by the package; [training data](https://huggingface.co/datasets/mapo80/DocCornerDataset#license) partly research use only |

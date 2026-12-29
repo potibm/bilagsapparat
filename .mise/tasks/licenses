@@ -34,6 +34,7 @@ $FRONTEND_ROWS
 | Package | License |
 | --- | --- |
 | Logo Icon "Receipt" by [Phosphor Icons](https://phosphoricons.com)  | [MIT](https://github.com/phosphor-icons/homepage/blob/master/LICENSE) |
+| DocCornerNet LEAN model weights ([scanic-ml](https://github.com/marquaye/scanic/tree/main/scanic-ml), receipt corner detection) | MIT as declared by the package; [training data](https://huggingface.co/datasets/mapo80/DocCornerDataset#license) partly research use only |
 
 
 EOF
