@@ -89,11 +89,10 @@ export const authProvider: AuthProvider = {
     }
   },
 
-  checkError: async (error) => {
-    if (error.status === 401 || error.status === 403) {
-      throw new Error("Unauthorized API access");
-    }
-  },
+  checkError: (error) =>
+    error.status === 401 || error.status === 403
+      ? Promise.reject(new Error("Unauthorized API access"))
+      : Promise.resolve(),
 
   logout: async () => {
     meCache = null;

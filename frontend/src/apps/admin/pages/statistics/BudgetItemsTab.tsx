@@ -39,7 +39,7 @@ const largest = (items: StatisticsSeries[], eventIds: number[]) => {
     [...eventIds]
       .reverse()
       .map((id) => item.actual[id])
-      .find((v) => v) ?? 0;
+      .find(Boolean) ?? 0;
   return [...items]
     .sort((a, b) => latest(b) - latest(a))
     .slice(0, INITIALLY_SHOWN)
@@ -76,13 +76,10 @@ export const BudgetItemsTab = ({ statistics }: { statistics: Statistics }) => {
   };
 
   const toggle = (id: number) =>
-    setSelected((current) =>
-      current.includes(id)
-        ? current.filter((s) => s !== id)
-        : current.length < MAX_SERIES
-          ? [...current, id]
-          : current,
-    );
+    setSelected((current) => {
+      if (current.includes(id)) return current.filter((s) => s !== id);
+      return current.length < MAX_SERIES ? [...current, id] : current;
+    });
 
   // Colors follow the item: the position in the full list of ticked items, which keeps its order.
   const charted = allItems.filter((item) => selected.includes(item.id));

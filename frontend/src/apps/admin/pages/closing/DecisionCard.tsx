@@ -54,7 +54,7 @@ export const DecisionCard = ({
   const parsed = Object.fromEntries(
     pots.map((pot) => [pot, typedAmount(amounts[pot] ?? "")]),
   );
-  const invalid = Object.values(parsed).some((value) => value === null);
+  const invalid = Object.values(parsed).includes(null);
   const allocated = Object.values(parsed).reduce<number>(
     (sum, value) => sum + (value ?? 0),
     0,

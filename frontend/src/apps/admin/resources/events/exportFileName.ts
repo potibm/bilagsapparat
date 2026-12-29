@@ -8,7 +8,7 @@ export const exportFileName = (
     name
       .toLowerCase()
       .replace(/[^\p{L}\p{N}._-]+/gu, "-")
-      .replace(/^-+|-+$/g, "") || "event";
+      .replace(/^-+|(?<!-)-+$/g, "") || "event";
   if (!base.includes(String(year))) base = `${base}-${year}`;
   return `${base}.${kind}`;
 };

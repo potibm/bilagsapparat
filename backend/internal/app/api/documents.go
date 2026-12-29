@@ -30,6 +30,7 @@ const (
 	uploadFilePerm   = 0o640
 	sniffBytes       = 512
 	hashPrefixLength = 2
+	contentTypeXML   = "text/xml"
 )
 
 var (
@@ -44,7 +45,7 @@ var allowedUploads = map[string]string{
 	"image/png":       ".png",
 	"image/webp":      ".webp",
 	"image/heic":      ".heic",
-	"text/xml":        ".xml",
+	contentTypeXML:    ".xml",
 	"application/xml": ".xml",
 }
 
@@ -132,7 +133,7 @@ func detectContentType(content []byte, fileName string) string {
 
 	switch {
 	case detected == "text/plain" && bytes.HasPrefix(bytes.TrimSpace(head), []byte("<?xml")):
-		return "text/xml"
+		return contentTypeXML
 	case (detected == "application/octet-stream" || detected == "video/mp4") && isHEIC(fileName):
 		return "image/heic"
 	default:
@@ -278,7 +279,7 @@ func (h *Handler) attachUpload(
 // readEInvoice returns the structured data of an e-invoice (XRechnung, ZUGFeRD / Factur-X PDF), or nil.
 // `bilagsapparat einvoice inspect <file>` shows the details when a file is not recognized.
 func (h *Handler) readEInvoice(stored *storedFile) *domain.EInvoice {
-	if !slices.Contains([]string{"application/pdf", "text/xml", "application/xml"}, stored.ContentType) {
+	if !slices.Contains([]string{"application/pdf", contentTypeXML, "application/xml"}, stored.ContentType) {
 		return nil
 	}
 

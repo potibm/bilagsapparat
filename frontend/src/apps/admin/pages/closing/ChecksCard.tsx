@@ -15,6 +15,34 @@ import type { CheckResult } from "./types";
 import { useClosingLabels } from "./labels";
 import { useWholeMoney } from "./money";
 
+const CheckChip = ({ check }: { check: CheckResult }) => {
+  const translate = useTranslate();
+
+  if (!check.available) {
+    return (
+      <Chip size="small" label={translate("app.closing.checks.no_data")} />
+    );
+  }
+  if (check.ok) {
+    return (
+      <Chip
+        size="small"
+        color="success"
+        label={translate("app.closing.checks.ok")}
+      />
+    );
+  }
+  return (
+    <Chip
+      size="small"
+      color="error"
+      label={translate("app.closing.checks.over", {
+        percent: check.tolerance_percent,
+      })}
+    />
+  );
+};
+
 // The configured reconciliation checks: two sums and their difference against the tolerance.
 export const ChecksCard = ({ checks }: { checks: CheckResult[] }) => {
   const money = useWholeMoney();
@@ -63,26 +91,7 @@ export const ChecksCard = ({ checks }: { checks: CheckResult[] }) => {
                     ` (${check.difference_percent.toFixed(1)} %)`}
                 </TableCell>
                 <TableCell>
-                  {!check.available ? (
-                    <Chip
-                      size="small"
-                      label={translate("app.closing.checks.no_data")}
-                    />
-                  ) : check.ok ? (
-                    <Chip
-                      size="small"
-                      color="success"
-                      label={translate("app.closing.checks.ok")}
-                    />
-                  ) : (
-                    <Chip
-                      size="small"
-                      color="error"
-                      label={translate("app.closing.checks.over", {
-                        percent: check.tolerance_percent,
-                      })}
-                    />
-                  )}
+                  <CheckChip check={check} />
                 </TableCell>
               </TableRow>
             ))}
