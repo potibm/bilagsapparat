@@ -9,11 +9,13 @@ import (
 	"gorm.io/gorm"
 )
 
+const whereEventID = "event_id = ?"
+
 // ListIncomeSources returns the income sources of an event (kind, then date and name).
 func (s *Store) ListIncomeSources(ctx context.Context, eventID int64) ([]IncomeSource, error) {
 	var sources []IncomeSource
 
-	err := s.db.WithContext(ctx).Where("event_id = ?", eventID).Order("kind, date, name, id").Find(&sources).Error
+	err := s.db.WithContext(ctx).Where(whereEventID, eventID).Order("kind, date, name, id").Find(&sources).Error
 	if err != nil {
 		return nil, fmt.Errorf("loading income sources: %w", err)
 	}
@@ -215,7 +217,7 @@ func (s *Store) feesBudgetItem(ctx context.Context, eventID int64) (int64, error
 func (s *Store) GetCashRegister(ctx context.Context, eventID int64) (*CashRegister, error) {
 	var register CashRegister
 
-	err := s.db.WithContext(ctx).Where("event_id = ?", eventID).First(&register).Error
+	err := s.db.WithContext(ctx).Where(whereEventID, eventID).First(&register).Error
 	if err != nil {
 		return nil, translateError(err)
 	}
@@ -242,7 +244,7 @@ func (s *Store) SaveCashRegister(ctx context.Context, register *CashRegister) er
 func (s *Store) ListCashHandovers(ctx context.Context, eventID int64) ([]CashHandover, error) {
 	var handovers []CashHandover
 
-	err := s.db.WithContext(ctx).Where("event_id = ?", eventID).Order("handed_at, id").Find(&handovers).Error
+	err := s.db.WithContext(ctx).Where(whereEventID, eventID).Order("handed_at, id").Find(&handovers).Error
 	if err != nil {
 		return nil, fmt.Errorf("loading handovers: %w", err)
 	}

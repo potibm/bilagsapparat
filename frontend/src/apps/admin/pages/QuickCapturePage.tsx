@@ -272,6 +272,11 @@ export const QuickCapturePage = () => {
   const money = (value: number) =>
     formatMoney(value, locale.number_locale, locale.currency);
 
+  let saveLabel = cents
+    ? translate("app.capture.save_amount", { amount: money(cents) })
+    : translate("app.capture.save");
+  if (saving) saveLabel = translate("app.capture.saving");
+
   // Inside the normal layout: the app bar and the menu stay; the title names the event.
   const title = (
     <Title
@@ -533,11 +538,7 @@ export const QuickCapturePage = () => {
             onClick={save}
             sx={{ py: 1.5 }}
           >
-            {saving
-              ? translate("app.capture.saving")
-              : cents
-                ? translate("app.capture.save_amount", { amount: money(cents) })
-                : translate("app.capture.save")}
+            {saveLabel}
           </Button>
           {!saving && missing.length > 0 && (
             <Typography

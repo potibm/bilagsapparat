@@ -25,6 +25,26 @@ func closingState(t *testing.T, a *testAPI, eventID int64) map[string]any {
 	return decode[map[string]any](t, w)
 }
 
+func assertFeesBooked(t *testing.T, a *testAPI, eventID, rentBudgetID int64) {
+	t.Helper()
+
+	w := a.do(http.MethodPost, "/api/admin/income-sources", map[string]any{
+		"event_id": eventID, "kind": "presale", "name": "Tickets", "gross_amount": 238000,
+		"tax_rate_bp": 1900, "fees": 5000,
+	})
+	require.Equal(t, http.StatusCreated, w.Code, w.Body.String())
+	assert.Contains(t, w.Body.String(), `"fees_booked":true`)
+
+	source := decode[map[string]any](t, w)
+	feeExpense := source["fee_expense_id"]
+	require.NotNil(t, feeExpense)
+
+	w = a.do(http.MethodPut, fmt.Sprintf("/api/admin/expenses/%v", feeExpense), map[string]any{
+		"event_budget_item_id": rentBudgetID, "gross_amount": 1, "payment_status": "invoice_open",
+	})
+	assert.Equal(t, http.StatusConflict, w.Code, "fee expenses change through their income source")
+}
+
 func TestClosing(t *testing.T) {
 	a := newTestAPI(t, admin)
 	eventID, rentBudgetID, _ := setupBudget(a)
@@ -36,21 +56,7 @@ func TestClosing(t *testing.T) {
 	})
 
 	t.Run("income with fees books an expense", func(t *testing.T) {
-		w := a.do(http.MethodPost, "/api/admin/income-sources", map[string]any{
-			"event_id": eventID, "kind": "presale", "name": "Tickets", "gross_amount": 238000,
-			"tax_rate_bp": 1900, "fees": 5000,
-		})
-		require.Equal(t, http.StatusCreated, w.Code, w.Body.String())
-		assert.Contains(t, w.Body.String(), `"fees_booked":true`)
-
-		source := decode[map[string]any](t, w)
-		feeExpense := source["fee_expense_id"]
-		require.NotNil(t, feeExpense)
-
-		w = a.do(http.MethodPut, fmt.Sprintf("/api/admin/expenses/%v", feeExpense), map[string]any{
-			"event_budget_item_id": rentBudgetID, "gross_amount": 1, "payment_status": "invoice_open",
-		})
-		assert.Equal(t, http.StatusConflict, w.Code, "fee expenses change through their income source")
+		assertFeesBooked(t, a, eventID, rentBudgetID)
 	})
 
 	a.create("/api/admin/income-sources", map[string]any{

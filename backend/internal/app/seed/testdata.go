@@ -104,10 +104,10 @@ func TestData(ctx context.Context, db *store.Store, opts TestDataOptions) (TestD
 	}
 
 	faker := gofakeit.New(seed)
-	base := baseAmounts(faker, items)
+	gen := generator{db: db, faker: faker, opts: opts, items: items, base: baseAmounts(faker, items)}
 
 	for index, plan := range testEvents {
-		created, err := createTestEvent(ctx, db, faker, opts, plan, index, items, base)
+		created, err := gen.createTestEvent(ctx, plan, index)
 		if err != nil {
 			return summary, err
 		}
@@ -142,51 +142,51 @@ func baseAmounts(faker *gofakeit.Faker, items []store.MasterBudgetItem) map[int6
 	return base
 }
 
-func createTestEvent(
-	ctx context.Context,
-	db *store.Store,
-	faker *gofakeit.Faker,
-	opts TestDataOptions,
-	plan testEvent,
-	index int,
-	items []store.MasterBudgetItem,
-	base map[int64]float64,
-) (int, error) {
-	year := opts.Now.Year() - plan.yearsAgo
+// generator holds what all events are generated from.
+type generator struct {
+	db    *store.Store
+	faker *gofakeit.Faker
+	opts  TestDataOptions
+	items []store.MasterBudgetItem
+	base  map[int64]float64
+}
+
+func (g generator) createTestEvent(ctx context.Context, plan testEvent, index int) (int, error) {
+	year := g.opts.Now.Year() - plan.yearsAgo
 	startsAt, endsAt := partyWeekend(year)
 
 	event := store.Event{
-		Name:     strings.TrimSpace(opts.PartyName + " " + strconv.Itoa(year)),
+		Name:     strings.TrimSpace(g.opts.PartyName + " " + strconv.Itoa(year)),
 		Year:     year,
 		StartsAt: &startsAt,
 		EndsAt:   &endsAt,
 		Status:   plan.status,
 	}
-	if err := db.CreateEvent(ctx, &event); err != nil {
+	if err := g.db.CreateEvent(ctx, &event); err != nil {
 		return 0, fmt.Errorf("creating event %d: %w", year, err)
 	}
 
 	growth := math.Pow(yearlyIncrease, float64(index))
 	created := 0
 
-	for _, item := range items {
-		if !usesItem(faker, item, plan) {
+	for _, item := range g.items {
+		if !usesItem(g.faker, item, plan) {
 			continue
 		}
 
-		amount := base[item.ID] * growth * faker.Float64Range(minNoise, maxNoise)
+		amount := g.base[item.ID] * growth * g.faker.Float64Range(minNoise, maxNoise)
 		complete := false
 
 		switch plan.status {
 		case store.EventStatusPlanning:
 			amount *= planningIncrease
 		case store.EventStatusClosing:
-			complete = chance(faker) <= closingDoneChance
+			complete = chance(g.faker) <= closingDoneChance
 		default:
 			complete = true
 		}
 
-		if _, _, err := db.SetEventBudgetForecast(ctx, event.ID, item.ID, roundAmount(amount), complete); err != nil {
+		if _, _, err := g.db.SetEventBudgetForecast(ctx, event.ID, item.ID, roundAmount(amount), complete); err != nil {
 			return 0, fmt.Errorf("budget of %s: %w", event.Name, err)
 		}
 

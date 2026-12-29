@@ -132,7 +132,7 @@ const CameraView = ({ onCapture, onUnavailable }: CameraViewProps) => {
 
   const capture = async () => {
     const video = videoRef.current;
-    if (!video || !video.videoWidth) return;
+    if (!video?.videoWidth) return;
 
     const canvas = document.createElement("canvas");
     canvas.width = video.videoWidth;

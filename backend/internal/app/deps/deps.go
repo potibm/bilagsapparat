@@ -10,7 +10,7 @@
 package deps
 
 import (
-	_ "github.com/aws/aws-sdk-go-v2/service/sesv2"
-	_ "github.com/brianvoe/gofakeit/v7"
-	_ "github.com/google/uuid"
+	_ "github.com/aws/aws-sdk-go-v2/service/sesv2" // pinned for offline builds
+	_ "github.com/brianvoe/gofakeit/v7"            // pinned for offline builds
+	_ "github.com/google/uuid"                     // pinned for offline builds
 )

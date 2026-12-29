@@ -134,4 +134,4 @@ export interface PresaleImportResult {
 
 // Pot keys are snake_case ("prize_money"); shown as "Prize money".
 export const humanize = (key: string) =>
-  key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ");
+  key.charAt(0).toUpperCase() + key.slice(1).replaceAll("_", " ");

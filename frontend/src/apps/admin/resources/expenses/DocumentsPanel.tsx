@@ -82,14 +82,12 @@ export const DocumentsPanel = () => {
         receipt,
         original,
       );
-      notify(
-        result.duplicate_of.length > 0
-          ? "app.documents.uploaded_duplicate"
-          : result.einvoice
-            ? "app.documents.uploaded_einvoice"
-            : "app.documents.uploaded",
-        { type: result.duplicate_of.length > 0 ? "warning" : "success" },
-      );
+      const duplicate = result.duplicate_of.length > 0;
+      let message = result.einvoice
+        ? "app.documents.uploaded_einvoice"
+        : "app.documents.uploaded";
+      if (duplicate) message = "app.documents.uploaded_duplicate";
+      notify(message, { type: duplicate ? "warning" : "success" });
       refresh();
     } catch (e) {
       notify((e as Error).message, { type: "error" });

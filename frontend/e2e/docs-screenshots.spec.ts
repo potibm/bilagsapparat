@@ -98,6 +98,8 @@ test.describe("on a phone", () => {
     await page.getByRole("combobox").fill("Misc (Venue)");
     await page.getByRole("option", { name: "Misc (Venue)" }).click();
     await page.locator("body").click({ position: { x: 1, y: 300 } });
+    // Amount, item and receipt are enough to save it.
+    await expect(page.getByRole("button", { name: /save/i })).toBeEnabled();
     await shoot(page, "quick.png");
   });
 });
