@@ -22,3 +22,4 @@ backend/tmp
 infra/.certs/
 docker-compose.override.yaml
 .opencode
+.tunnel/

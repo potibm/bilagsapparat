@@ -123,6 +123,15 @@ mise run docker:build # container image
 
 ---
 
+## Testing on a phone
+
+`mise run tunnel` starts a separate test instance with test data, and Dex for signing in, and makes both
+reachable over HTTPS through two [Cloudflare quick tunnels](https://try.cloudflare.com). It prints the address
+and the passwords, which are new on every start. Stop it with Ctrl+C. Needs Docker.
+
+The instance is public while it runs, so use it for test data only. Quick tunnels come without any guarantee:
+their DNS names can take several minutes to appear, or not appear at all; start the task again then.
+
 ## Screenshots
 
 All data shown is made up. `mise run docs:screenshots` takes the pictures again.
