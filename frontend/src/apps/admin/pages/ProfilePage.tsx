@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  Button,
   Loading,
   Title,
   useDataProvider,
@@ -10,6 +9,7 @@ import {
 import {
   Alert,
   Box,
+  Button,
   Card,
   CardContent,
   TextField,
@@ -114,12 +114,10 @@ export const ProfilePage = () => {
             helperText={translate("app.profile.paypal_hint")}
           />
           <Box>
-            <Button
-              label="ra.action.save"
-              variant="contained"
-              disabled={saving}
-              onClick={save}
-            />
+            {/* Not react-admin's Button: on phones it has no text. */}
+            <Button variant="contained" disabled={saving} onClick={save}>
+              {translate("ra.action.save")}
+            </Button>
           </Box>
         </Box>
       </CardContent>
