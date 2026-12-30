@@ -20,6 +20,20 @@ import { Logo } from "@core/logo/Logo";
 import { useAppConfig } from "@core/config/useConfig";
 import { brand } from "./MyTheme";
 
+// On a phone the language button is just its icon (the name stays readable for screen readers).
+const phoneSx = {
+  "& [class*='RaLocalesMenuButton-root'] .MuiButton-root": {
+    fontSize: { xs: 0, sm: "0.875rem" },
+    minWidth: { xs: 40, sm: 64 },
+  },
+  "& [class*='RaLocalesMenuButton-root'] .MuiButton-startIcon": {
+    mr: { xs: 0, sm: 1 },
+  },
+  "& [class*='RaLocalesMenuButton-root'] .MuiButton-endIcon": {
+    display: { xs: "none", sm: "inherit" },
+  },
+};
+
 export const MyAppBar = (props: AppBarProps) => {
   const { party } = useAppConfig();
   const translate = useTranslate();
@@ -28,8 +42,9 @@ export const MyAppBar = (props: AppBarProps) => {
   const logoColor = theme.palette.mode === "light" ? brand.ink : brand.mint;
 
   return (
-    <AppBar {...props} color="secondary">
-      <Box sx={{ flex: 1, display: "flex", alignItems: "center" }}>
+    <AppBar {...props} color="secondary" sx={phoneSx}>
+      {/* minWidth 0 lets the texts give way, so the buttons on the right stay on a phone. */}
+      <Box sx={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center" }}>
         <Box
           component={Link}
           to="/"
@@ -37,6 +52,7 @@ export const MyAppBar = (props: AppBarProps) => {
           sx={{
             display: "flex",
             alignItems: "center",
+            minWidth: 0,
             color: "inherit",
             textDecoration: "none",
           }}
@@ -53,17 +69,26 @@ export const MyAppBar = (props: AppBarProps) => {
           <Typography
             variant="h6"
             color="inherit"
+            noWrap
             sx={{
               fontWeight: 100,
               letterSpacing: ".1rem",
               textTransform: "uppercase",
-              marginRight: "10em",
+              marginRight: { sm: 1, md: "10em" },
+              // No room for it on a phone; the logo still leads home.
+              display: { xs: "none", sm: "block" },
             }}
           >
             {party.name}
           </Typography>
         </Box>
-        <TitlePortal />
+        {/* Inline, so that a long title ends in an ellipsis. */}
+        <TitlePortal
+          sx={{
+            minWidth: 0,
+            "& .RaConfigurable-root": { display: "inline" },
+          }}
+        />
       </Box>
     </AppBar>
   );
