@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+#MISE description="Run a test instance reachable from a phone: app and Dex behind two cloudflared quick tunnels"
+#
+# The instance has its own data in .tunnel/ (test data on the first run) and new random passwords on every
+# start. It is reachable from the internet until you stop it with Ctrl+C: use it for test data only.
+
+set -euo pipefail
+
+cd "${MISE_PROJECT_ROOT:?run this with: mise run tunnel}"
+
+APP_PORT=${APP_PORT:-4200}
+DEX_PORT=${DEX_PORT:-4201}
+DEX_IMAGE=$(awk '/image: ghcr.io\/dexidp\/dex/ { print $2 }' docker-compose.yaml)
+DEX_CONTAINER=bilagsapparat-tunnel-dex
+work="$PWD/.tunnel"
+pids=()
+
+cleanup() {
+    trap - EXIT INT TERM
+    echo
+    echo "🧹 Stopping app, Dex and tunnels..."
+    for pid in ${pids[@]+"${pids[@]}"}; do
+        kill "$pid" 2>/dev/null || true
+    done
+    docker rm -f "$DEX_CONTAINER" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+# Starts a quick tunnel to a local port and prints its public URL.
+tunnel_url() {
+    local log="$work/tunnel-$1.log" url=""
+    for _ in $(seq 1 60); do
+        url=$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' "$log" | grep -v '//api\.' | head -n 1 || true)
+        if [ -n "$url" ] && grep -q "Registered tunnel connection" "$log"; then
+            echo "$url"
+            return
+        fi
+        sleep 1
+    done
+    echo "The tunnel to port $1 did not come up, see $log" >&2
+    return 1
+}
+
+# Waits until a new hostname exists, asking a public resolver over HTTPS: asking the local one too early would
+# make it remember "no such host" for a long time.
+wait_dns() {
+    local host=${1#https://}
+    host=${host%%/*}
+    local answer
+    for _ in $(seq 1 120); do
+        answer=$(curl -sS -H 'accept: application/dns-json' \
+            "https://1.1.1.1/dns-query?name=$host&type=A" 2>/dev/null || true)
+        case "$answer" in
+        *'"Answer"'*) return ;;
+        esac
+        sleep 5
+    done
+    echo "$host did not appear in DNS" >&2
+    return 1
+}
+
+wait_for() {
+    for _ in $(seq 1 60); do
+        curl -fsS -o /dev/null "$1" 2>/dev/null && return
+        sleep 2
+    done
+    echo "$1 does not answer:" >&2
+    curl -sS -o /dev/null -w "HTTP %{http_code}\n" "$1" >&2 || true
+    docker logs --tail 20 "$DEX_CONTAINER" >&2 || true
+    return 1
+}
+
+docker info >/dev/null 2>&1 || { echo "Docker is not running" >&2; exit 1; }
+mkdir -p "$work/config"
+
+echo "🏗️  Building frontend and backend..."
+rm -rf backend/cmd/assets
+(cd frontend && npm run build -- --outDir ../backend/cmd/assets -m production >"$work/build.log" 2>&1) ||
+    { cat "$work/build.log" >&2; exit 1; }
+(cd backend && go build -o "$work/bilagsapparat" .)
+
+echo "🚇 Opening the tunnels..."
+for port in "$APP_PORT" "$DEX_PORT"; do
+    cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$port" >"$work/tunnel-$port.log" 2>&1 &
+    pids+=($!)
+done
+app_url=$(tunnel_url "$APP_PORT")
+issuer="$(tunnel_url "$DEX_PORT")/dex"
+
+admin_password=$(openssl rand -hex 5)
+user_password=$(openssl rand -hex 5)
+hash() { htpasswd -bnBC 10 "" "$1" | tr -d ':\n'; }
+
+cat >"$work/dex.yaml" <<DEX
+issuer: $issuer
+storage:
+  type: memory
+oauth2:
+  skipApprovalScreen: true
+web:
+  http: 0.0.0.0:5556
+  allowedOrigins: ['$app_url']
+staticClients:
+- id: react-admin-client
+  redirectURIs: ['$app_url/']
+  name: 'Bilagsapparat (phone test)'
+  public: true
+enablePasswordDB: true
+staticPasswords:
+- email: "admin@example.com"
+  hash: "$(hash "$admin_password")"
+  username: "Admin"
+  userID: "08a8684b-db88-4b73-90a9-3cd1661f5466"
+  groups: ["bilagsapparat-admins"]
+- email: "user@example.com"
+  hash: "$(hash "$user_password")"
+  username: "User"
+  userID: "5d0c6e1a-3f7b-4b8e-9c2d-7a1e4f6b8c90"
+  groups: ["crew"]
+DEX
+
+docker rm -f "$DEX_CONTAINER" >/dev/null 2>&1 || true
+docker run -d --name "$DEX_CONTAINER" -p "127.0.0.1:$DEX_PORT:5556" \
+    -v "$work/dex.yaml:/etc/dex/config.yaml:ro" "$DEX_IMAGE" dex serve /etc/dex/config.yaml >/dev/null
+
+echo "⏳ Waiting for the new hostnames to appear in DNS, this can take several minutes..."
+wait_dns "$issuer"
+wait_dns "$app_url"
+wait_for "$issuer/.well-known/openid-configuration"
+
+cp backend/config/config.yaml "$work/config/config.yaml"
+cat >"$work/config/config.local.yaml" <<APP
+app:
+  cors_allow_origins: $app_url
+  frontend_url: $app_url
+  log_level: info
+auth:
+  type: oidc
+  name: Dex
+  authority: $issuer
+  client_id: react-admin-client
+  groups_claim: groups
+  admin_group: bilagsapparat-admins
+APP
+
+cd "$work"
+if [ ! -f data/bilagsapparat.db ]; then
+    mkdir -p data
+    ./bilagsapparat database seed --test-data
+fi
+./bilagsapparat serve --port="$APP_PORT" >app.log 2>&1 &
+app_pid=$!
+pids+=("$app_pid")
+wait_for "$app_url/api/config"
+
+cat <<INFO
+
+✅ Open on your phone:  $app_url
+
+   Admin:   admin@example.com   $admin_password
+   Member:  user@example.com    $user_password
+
+   Data and logs: .tunnel/ (delete it to start over). Stop with Ctrl+C.
+INFO
+if command -v qrencode >/dev/null; then
+    qrencode -t ansiutf8 "$app_url"
+fi
+
+wait "$app_pid"

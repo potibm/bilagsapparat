@@ -172,9 +172,3 @@ run = """
   : "🐙 Update GitHub Actions"
   npx actions-up
 """
-
-[tasks.tunnel]
-description = "Provide a cloudflared tunnel for the application"
-run = """
-  cloudflared tunnel --url http://localhost:3600
-"""
