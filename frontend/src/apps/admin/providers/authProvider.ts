@@ -51,6 +51,7 @@ const CALLBACK_PARAMS = [
   "iss",
   "error",
   "error_description",
+  "error_uri",
 ];
 
 // A callback URL works only once. Left in the address bar, a reload would process it again and fail.
@@ -90,7 +91,7 @@ const processCallback = (manager: UserManager): Promise<void> => {
 // URL still carries the IdP redirect parameters (i.e. the callback has not run yet).
 const hasCallbackParams = (): boolean => {
   const params = new URL(globalThis.location.href).searchParams;
-  return params.has("code") || params.has("state");
+  return ["code", "state", "error"].some((name) => params.has(name));
 };
 
 export const authProvider: AuthProvider = {

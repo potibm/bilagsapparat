@@ -162,4 +162,26 @@ describe("authProvider login callback", () => {
     );
     expect(location()).toBe("/events?filter=1#top");
   });
+
+  it("does not keep an expired session", async () => {
+    getUser.mockResolvedValue({ ...signedIn, expired: true });
+    signinRedirectCallback.mockRejectedValue(new Error("invalid_grant"));
+
+    await expect(authProvider.handleCallback!({})).rejects.toThrow(
+      "invalid_grant",
+    );
+  });
+
+  it("processes an error response without a state", async () => {
+    getUser.mockResolvedValue(signedIn);
+    signinRedirectCallback.mockRejectedValue(new Error("access_denied"));
+    globalThis.history.replaceState(
+      {},
+      "",
+      "/?error=access_denied&error_description=d&error_uri=u",
+    );
+
+    await expect(authProvider.getPermissions!({})).resolves.toBe("admin");
+    expect(location()).toBe("/");
+  });
 });
