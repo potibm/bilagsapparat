@@ -4,6 +4,8 @@ updates:
     directory: /backend/
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       opentelemetry:
         patterns:
@@ -24,6 +26,8 @@ updates:
     directory: /frontend/
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       react-core:
         patterns:
@@ -59,7 +63,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
