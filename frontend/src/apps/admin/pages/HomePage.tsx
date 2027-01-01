@@ -88,7 +88,7 @@ const UnreviewedHint = () => {
 };
 
 // Where new receipts go; changed on the event page.
-const ActiveEventHint = () => {
+export const ActiveEventHint = () => {
   const translate = useTranslate();
   const { data, isPending } = useGetList<Event>("events", {
     pagination: { page: 1, perPage: 1 },

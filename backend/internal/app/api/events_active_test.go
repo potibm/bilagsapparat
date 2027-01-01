@@ -47,4 +47,7 @@ func TestActiveEventAPI(t *testing.T) {
 
 	w = a.do(http.MethodPost, fmt.Sprintf("/api/admin/events/%d/activate", first), nil)
 	assert.Equal(t, http.StatusConflict, w.Code, w.Body.String())
+
+	w = a.do(http.MethodPost, "/api/admin/events/nope/activate", nil)
+	assert.Equal(t, http.StatusBadRequest, w.Code, w.Body.String())
 }

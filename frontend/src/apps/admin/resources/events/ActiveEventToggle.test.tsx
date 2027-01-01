@@ -26,6 +26,18 @@ describe("ActiveEventToggle", () => {
     await waitFor(() => expect(activate).toHaveBeenCalledWith(2));
   });
 
+  it("can be tried again after a failed activation", async () => {
+    const activate = vi.fn().mockRejectedValue(new Error("refused"));
+    renderFor({ id: 2, status: "planning", is_active: false }, activate);
+
+    fireEvent.click(screen.getByRole("button"));
+
+    await waitFor(() => expect(activate).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(screen.getByRole("button").hasAttribute("disabled")).toBe(false),
+    );
+  });
+
   it("only marks the active event", () => {
     renderFor({ id: 1, status: "closing", is_active: true });
 

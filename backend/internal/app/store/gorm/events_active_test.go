@@ -112,3 +112,30 @@ func TestActiveEventOfAnExistingDatabase(t *testing.T) {
 	require.NoError(t, ensureActiveEvent(s.db))
 	assert.Equal(t, upcoming.ID, activeID(t, s))
 }
+
+func TestTheOnlyOpenActiveEventCanBeDeleted(t *testing.T) {
+	ctx := context.Background()
+	s := newActiveTestStore(t)
+	event := addEvent(t, s, 2027, EventStatusPlanning)
+
+	require.NoError(t, s.DeleteEvent(ctx, event.ID))
+
+	_, err := s.CaptureEvent(ctx)
+	require.ErrorIs(t, err, ErrNotFound)
+	require.ErrorIs(t, s.UpdateEvent(ctx, event), ErrNotFound)
+}
+
+// The change of an event and the active mark are one transaction.
+func TestAFailedActivationChangesNothing(t *testing.T) {
+	ctx := context.Background()
+	s := newActiveTestStore(t)
+	require.NoError(t, s.db.Exec(`CREATE TRIGGER no_mark BEFORE UPDATE OF is_active ON events
+		WHEN NEW.is_active BEGIN SELECT RAISE(ABORT, 'no mark'); END`).Error)
+
+	err := s.CreateEvent(ctx, &Event{Name: "Party", Year: 2027, Status: EventStatusPlanning})
+	require.Error(t, err)
+
+	_, total, err := s.ListEvents(ctx, ListQuery{End: 10})
+	require.NoError(t, err)
+	assert.Zero(t, total)
+}
