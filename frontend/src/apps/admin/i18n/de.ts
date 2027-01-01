@@ -303,10 +303,11 @@ export const de: AppMessages = {
       create: "1 Budgetposten anlegen |||| %{smart_count} Budgetposten anlegen",
     },
     capture: {
+      booked_on: "Dieser Beleg geht an",
       title: "Beleg erfassen · %{event}",
       credit_note:
         "Das ist eine Gutschrift (Erstattung): ein Admin erfasst sie als sonstige Einnahme, nicht als Ausgabe.",
-      saved: "Gespeichert: %{amount} auf %{item}",
+      saved: "Gespeichert für %{event}: %{amount} auf %{item}",
       with_receipt: " mit Beleg.",
       without_receipt: " — ohne Beleg.",
       duplicate:

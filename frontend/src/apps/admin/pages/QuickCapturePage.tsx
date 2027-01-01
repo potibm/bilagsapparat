@@ -22,6 +22,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
+import EventOutlined from "@mui/icons-material/EventOutlined";
 import PhotoCameraOutlined from "@mui/icons-material/PhotoCameraOutlined";
 import UploadFileOutlined from "@mui/icons-material/UploadFileOutlined";
 import { useAppConfig } from "@core/config/useConfig";
@@ -293,6 +294,7 @@ export const QuickCapturePage = () => {
             {translate("app.capture.saved", {
               amount: money(result.expense.gross_amount),
               item: item?.name ?? "",
+              event: context.event.name,
             })}
             {translate(
               result.document
@@ -329,6 +331,12 @@ export const QuickCapturePage = () => {
       {preview && <ReceiptStrip src={preview} />}
       <Container maxWidth="sm" sx={{ py: 2 }}>
         <Stack spacing={2.5}>
+          {/* The title is cut off on phones, so the event is named here too. */}
+          <Alert severity="info" icon={<EventOutlined />}>
+            {translate("app.capture.booked_on")}{" "}
+            <strong>{context.event.name}</strong>
+          </Alert>
+
           {/* 1. Photo */}
           <Box>
             <input

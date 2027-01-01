@@ -297,10 +297,11 @@ export const en = {
       create: "Create 1 budget item |||| Create %{smart_count} budget items",
     },
     capture: {
+      booked_on: "This receipt is for",
       title: "Capture receipt · %{event}",
       credit_note:
         "This is a credit note (refund): an admin records it as other income, not as an expense.",
-      saved: "Saved: %{amount} on %{item}",
+      saved: "Saved for %{event}: %{amount} on %{item}",
       with_receipt: " with receipt.",
       without_receipt: " — no receipt attached.",
       duplicate: "This file was uploaded before. An admin will check it.",
