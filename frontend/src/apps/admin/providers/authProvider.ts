@@ -43,6 +43,23 @@ export const configureOidc = (
   });
 };
 
+// Parameters the IdP appends to the redirect URI.
+const CALLBACK_PARAMS = [
+  "code",
+  "state",
+  "session_state",
+  "iss",
+  "error",
+  "error_description",
+];
+
+// A callback URL works only once. Left in the address bar, a reload would process it again and fail.
+const removeCallbackParams = (): void => {
+  const url = new URL(globalThis.location.href);
+  CALLBACK_PARAMS.forEach((name) => url.searchParams.delete(name));
+  globalThis.history.replaceState(globalThis.history.state, "", url);
+};
+
 // processCallback exchanges the authorization code in the URL for tokens. It is
 // idempotent: concurrent callers share one in-flight promise, and a callback that
 // has already been processed leaves no `code`/`state` in the URL.
@@ -52,11 +69,18 @@ const processCallback = (manager: UserManager): Promise<void> => {
   activeCallbackPromise = manager
     .signinRedirectCallback()
     .then(() => {})
-    .catch((error) => {
+    .catch(async (error) => {
+      // An old callback URL, e.g. from the history, does not end an existing session.
+      const user = await manager.getUser();
+      if (user && !user.expired) {
+        log.warn("Ignoring a callback that cannot be processed:", error);
+        return;
+      }
       log.error("Authentication error in callback:", error);
       throw error instanceof Error ? error : new Error(String(error));
     })
     .finally(() => {
+      removeCallbackParams();
       activeCallbackPromise = null;
     });
 

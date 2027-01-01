@@ -105,3 +105,61 @@ describe("authProvider permissions", () => {
     });
   });
 });
+
+describe("authProvider login callback", () => {
+  const signedIn = {
+    access_token: "token-1",
+    expired: false,
+    profile: { sub: "u1" },
+  };
+
+  beforeEach(() => {
+    configureOidc("https://idp.example.com", "client");
+    vi.stubGlobal("fetch", mockMe({ id: "u1", name: "Ada", is_admin: true }));
+    globalThis.history.replaceState(
+      {},
+      "",
+      "/events?code=abc&state=xyz&session_state=s&iss=i&filter=1#top",
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    getUser.mockReset();
+    signinRedirectCallback.mockReset();
+    globalThis.history.replaceState({}, "", "/");
+  });
+
+  const location = () =>
+    globalThis.location.pathname +
+    globalThis.location.search +
+    globalThis.location.hash;
+
+  it("removes the callback parameters from the URL", async () => {
+    getUser.mockResolvedValue(signedIn);
+    signinRedirectCallback.mockResolvedValue(undefined);
+
+    await expect(authProvider.getPermissions!({})).resolves.toBe("admin");
+    expect(location()).toBe("/events?filter=1#top");
+  });
+
+  it("keeps a signed-in admin when the callback was already used", async () => {
+    getUser.mockResolvedValue(signedIn);
+    signinRedirectCallback.mockRejectedValue(
+      new Error("No matching state found in storage"),
+    );
+
+    await expect(authProvider.getPermissions!({})).resolves.toBe("admin");
+    expect(location()).toBe("/events?filter=1#top");
+  });
+
+  it("fails when the callback fails and nobody is signed in", async () => {
+    getUser.mockResolvedValue(null);
+    signinRedirectCallback.mockRejectedValue(new Error("invalid_grant"));
+
+    await expect(authProvider.handleCallback!({})).rejects.toThrow(
+      "invalid_grant",
+    );
+    expect(location()).toBe("/events?filter=1#top");
+  });
+});
