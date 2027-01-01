@@ -5,13 +5,14 @@ All entities use the blueprint base structs (timestamps, soft delete, audit colu
 
 ## Event
 
-| Field                                  | Notes                                                                                                                      |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `name`, `year`, `starts_at`, `ends_at` |                                                                                                                            |
-| `status`                               | `planning` · `running` · `closing` · `locked` (read-only after the accounting export; late receipts can still be attached) |
-| `allocations`                          | JSON, pot key → amount, e.g. `{"prize_money": 400000}`; set by the closing decision                                        |
-| `decided_at`, `decided_by`             | closing decision; re-deciding overwrites                                                                                   |
-| `legacy_summary`                       | optional JSON for past events imported without detail data (income, sponsoring, expenses, surplus, allocations); read-only |
+| Field                                  | Notes                                                                                                                                                                                   |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`, `year`, `starts_at`, `ends_at` |                                                                                                                                                                                         |
+| `status`                               | `planning` · `running` · `closing` · `locked` (read-only after the accounting export; late receipts can still be attached)                                                              |
+| `is_active`                            | the event quick capture books on; exactly one while any event is not locked. Moved by an admin; locking or deleting it needs another active event first, unless it is the only open one |
+| `allocations`                          | JSON, pot key → amount, e.g. `{"prize_money": 400000}`; set by the closing decision                                                                                                     |
+| `decided_at`, `decided_by`             | closing decision; re-deciding overwrites                                                                                                                                                |
+| `legacy_summary`                       | optional JSON for past events imported without detail data (income, sponsoring, expenses, surplus, allocations); read-only                                                              |
 
 "Previous event" always means the latest earlier event, not `year − 1`.
 

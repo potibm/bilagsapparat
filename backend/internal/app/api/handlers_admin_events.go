@@ -165,6 +165,23 @@ func (h *Handler) deleteEvent(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"id": id})
 }
 
+// activateEvent makes the event the one quick capture books on.
+func (h *Handler) activateEvent(c *gin.Context) {
+	id, ok := parseID(c)
+	if !ok {
+		return
+	}
+
+	event, err := h.store.ActivateEvent(c.Request.Context(), id)
+	if err != nil {
+		h.respondStoreError(c, err)
+
+		return
+	}
+
+	c.JSON(http.StatusOK, event)
+}
+
 // RolloverResponse is the rollover proposal for an event.
 type RolloverResponse struct {
 	PreviousEvent *store.Event             `json:"previous_event"`

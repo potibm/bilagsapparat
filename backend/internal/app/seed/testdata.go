@@ -116,6 +116,10 @@ func TestData(ctx context.Context, db *store.Store, opts TestDataOptions) (TestD
 		summary.EventBudgetItems += created
 	}
 
+	if err := activateNewest(ctx, db); err != nil {
+		return summary, err
+	}
+
 	users, err := createTestUsers(ctx, db, faker, opts.Now)
 	if err != nil {
 		return summary, err
@@ -124,6 +128,20 @@ func TestData(ctx context.Context, db *store.Store, opts TestDataOptions) (TestD
 	summary.Users = users
 
 	return summary, nil
+}
+
+// activateNewest marks the event in planning, as an organizer would once the previous one is over.
+func activateNewest(ctx context.Context, db *store.Store) error {
+	events, _, err := db.ListEvents(ctx, store.ListQuery{Sort: "year", Order: "DESC", End: 1})
+	if err != nil {
+		return err
+	}
+
+	if _, err := db.ActivateEvent(ctx, events[0].ID); err != nil {
+		return fmt.Errorf("activating event %d: %w", events[0].Year, err)
+	}
+
+	return nil
 }
 
 // baseAmounts gives every budget item a typical size, spread log-uniformly: many small items, few big ones.

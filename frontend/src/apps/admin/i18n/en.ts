@@ -40,6 +40,7 @@ export const en = {
         starts_at: "Starts on",
         ends_at: "Ends on",
         status: "Status",
+        is_active: "Active",
       },
     },
     "event-budget-items": {
@@ -123,6 +124,8 @@ export const en = {
   },
   app: {
     home: {
+      receipts_go_to: "New receipts go to",
+      no_active_event: "There is no open event: receipts cannot be captured.",
       title: "Overview",
       attention: "What needs attention",
       review_inbox: "Review inbox",
@@ -254,6 +257,9 @@ export const en = {
       applied_vendor: "E-invoice applied; new vendor “%{name}” created",
     },
     event: {
+      active: "Active event",
+      activate: "Make active",
+      activated: "New receipts now go to this event",
       budget: "Budget",
       closing: "Closing",
       statistics: "Statistics",

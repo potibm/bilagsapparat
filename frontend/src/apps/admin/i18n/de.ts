@@ -41,6 +41,7 @@ export const de: AppMessages = {
         starts_at: "Beginn",
         ends_at: "Ende",
         status: "Status",
+        is_active: "Aktiv",
       },
     },
     "event-budget-items": {
@@ -124,6 +125,9 @@ export const de: AppMessages = {
   },
   app: {
     home: {
+      receipts_go_to: "Neue Belege gehen an",
+      no_active_event:
+        "Es gibt kein offenes Event: Belege können nicht erfasst werden.",
       title: "Übersicht",
       attention: "Was ansteht",
       review_inbox: "Zu prüfen",
@@ -257,6 +261,9 @@ export const de: AppMessages = {
         "E-Rechnung übernommen; neuer Lieferant „%{name}“ angelegt",
     },
     event: {
+      active: "Aktives Event",
+      activate: "Als aktiv setzen",
+      activated: "Neue Belege gehen jetzt an dieses Event",
       budget: "Budget",
       closing: "Abschluss",
       statistics: "Statistik",

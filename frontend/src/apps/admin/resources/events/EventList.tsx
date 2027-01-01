@@ -1,4 +1,5 @@
 import {
+  BooleanField,
   Datagrid,
   DateField,
   List,
@@ -26,6 +27,7 @@ export const EventList = () => (
       <DateField source="starts_at" />
       <DateField source="ends_at" />
       <SelectField source="status" choices={eventStatusChoices} />
+      <BooleanField source="is_active" />
     </Datagrid>
   </List>
 );

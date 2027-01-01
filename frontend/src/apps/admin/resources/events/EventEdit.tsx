@@ -7,7 +7,12 @@ import {
   useDataProvider,
   useNotify,
   useRecordContext,
+  useRefresh,
+  useTranslate,
 } from "react-admin";
+import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
+import RadioButtonUncheckedOutlined from "@mui/icons-material/RadioButtonUncheckedOutlined";
+import { Chip } from "@mui/material";
 import TableViewOutlined from "@mui/icons-material/TableViewOutlined";
 import FolderZipOutlined from "@mui/icons-material/FolderZipOutlined";
 import type { AppDataProvider } from "../../providers/dataProvider";
@@ -94,8 +99,54 @@ const ClosingButton = () => {
   );
 };
 
+// The active event is the one quick capture books receipts on.
+export const ActiveEventToggle = () => {
+  const record = useRecordContext<Event>();
+  const dataProvider = useDataProvider<AppDataProvider>();
+  const notify = useNotify();
+  const refresh = useRefresh();
+  const translate = useTranslate();
+  const [busy, setBusy] = useState(false);
+  if (!record) return null;
+
+  if (record.is_active) {
+    return (
+      <Chip
+        color="success"
+        icon={<CheckCircleOutlined />}
+        label={translate("app.event.active")}
+      />
+    );
+  }
+  if (record.status === "locked") return null;
+
+  const activate = async () => {
+    setBusy(true);
+    try {
+      await dataProvider.activateEvent(record.id);
+      notify("app.event.activated", { type: "success" });
+      refresh();
+    } catch (e) {
+      notify((e as Error).message, { type: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Button
+      label="app.event.activate"
+      disabled={busy}
+      onClick={() => void activate()}
+    >
+      <RadioButtonUncheckedOutlined />
+    </Button>
+  );
+};
+
 const EventEditActions = () => (
   <TopToolbar>
+    <ActiveEventToggle />
     <BudgetButton />
     <ClosingButton />
     <RolloverButton />
