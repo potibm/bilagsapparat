@@ -3,14 +3,16 @@ name: Dependabot auto-merge
 on: pull_request
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
   automerge:
     # Patch and minor updates only; majors are reviewed by hand. The ruleset's required checks
     # still have to pass before GitHub merges.
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.repository == 'potibm/bilagsapparat'
     runs-on: ubuntu-26.04
     steps:
       - name: Read update metadata
@@ -24,4 +26,5 @@ jobs:
         run: gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Not GITHUB_TOKEN: its merges would start no workflows on main. GH_TOKEN is a Dependabot secret.
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
