@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDataProvider, useNotify, useTranslate } from "react-admin";
 import {
+  Box,
   Alert,
   Button,
   Card,
@@ -150,52 +151,54 @@ export const DecisionCard = ({
             <Typography variant="subtitle2" sx={{ mt: 3, mb: 1 }}>
               {translate("app.closing.decision.previous")}
             </Typography>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>
-                    {translate("app.closing.decision.event")}
-                  </TableCell>
-                  <TableCell align="right">
-                    {translate("app.closing.decision.income")}
-                  </TableCell>
-                  <TableCell align="right">
-                    {translate("app.closing.decision.expenses")}
-                  </TableCell>
-                  <TableCell align="right">
-                    {translate("app.closing.decision.surplus")}
-                  </TableCell>
-                  {pots.map((pot) => (
-                    <TableCell key={pot} align="right">
-                      {labels.pot(pot)}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {closing.previous.map((previous) => (
-                  <TableRow key={previous.id}>
-                    <TableCell>{previous.name}</TableCell>
-                    <TableCell align="right">
-                      {previous.has_income ? money(previous.income) : "—"}
+            <Box sx={{ overflowX: "auto" }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>
+                      {translate("app.closing.decision.event")}
                     </TableCell>
                     <TableCell align="right">
-                      {money(previous.expenses)}
+                      {translate("app.closing.decision.income")}
                     </TableCell>
                     <TableCell align="right">
-                      {previous.has_income ? money(previous.surplus) : "—"}
+                      {translate("app.closing.decision.expenses")}
+                    </TableCell>
+                    <TableCell align="right">
+                      {translate("app.closing.decision.surplus")}
                     </TableCell>
                     {pots.map((pot) => (
                       <TableCell key={pot} align="right">
-                        {previous.allocations?.[pot] !== undefined
-                          ? money(previous.allocations[pot])
-                          : "—"}
+                        {labels.pot(pot)}
                       </TableCell>
                     ))}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHead>
+                <TableBody>
+                  {closing.previous.map((previous) => (
+                    <TableRow key={previous.id}>
+                      <TableCell>{previous.name}</TableCell>
+                      <TableCell align="right">
+                        {previous.has_income ? money(previous.income) : "—"}
+                      </TableCell>
+                      <TableCell align="right">
+                        {money(previous.expenses)}
+                      </TableCell>
+                      <TableCell align="right">
+                        {previous.has_income ? money(previous.surplus) : "—"}
+                      </TableCell>
+                      {pots.map((pot) => (
+                        <TableCell key={pot} align="right">
+                          {previous.allocations?.[pot] !== undefined
+                            ? money(previous.allocations[pot])
+                            : "—"}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Box>
             <Typography variant="caption" color="text.secondary">
               {translate("app.closing.decision.no_income")}
             </Typography>
