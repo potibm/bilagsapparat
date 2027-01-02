@@ -107,6 +107,11 @@ Traefik and mkcert.
 
 The `fe:test` task sets `NODE_OPTIONS="--no-webstorage"`. Running `npm run test` directly may behave differently.
 
+### Two TypeScript versions
+
+`@typescript/native` (an alias of TypeScript 7) does the type check in `fe:lint`. `typescript` stays on 6
+for typescript-eslint and the editor. Both ship a `tsc` binary, so call it by path, not with `npx tsc`.
+
 ### Tailwind v4 is really wired — keep it that way
 
 Three pieces must stay in sync or styles silently vanish (the generated CSS drops to ~1 byte):

@@ -11,11 +11,11 @@ echo "🎨 Frontend (Auto-Fix: $FIX_MODE)"
 if [ "$FIX_MODE" = "true" ]; then
     npx prettier . --write
     npm run lint:fix
-    npx tsc --noEmit
+    node node_modules/@typescript/native/bin/tsc --noEmit
     dotenv-linter fix . --no-backup
 else
     npx prettier . --check
     npm run lint
-    npx tsc --noEmit
+    node node_modules/@typescript/native/bin/tsc --noEmit
     dotenv-linter check .
 fi
