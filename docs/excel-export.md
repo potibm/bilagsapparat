@@ -42,8 +42,9 @@ cached values (`fullCalcOnLoad`), so Excel and LibreOffice compute everything on
 Implemented: **Expenses** (VAT as stored, "VAT check" recomputes it and is highlighted when it differs by a cent or
 more; gross is a formula), **Categories** and **Budget** (actuals by `tax.amount_basis`; "previous event" is the
 previous event's actual of the same budget item), and the closing sheets: **Income** (one row per income source plus
-the cash register's income; VAT and net are formulas), **Cash register** (count × denomination) and **Handovers**
-(module `cash_register`), **Reconciliation** (the configured checks; difference, % and OK are formulas), **Taxes**
+the cash register's income; VAT and net are formulas), **Cash register** (count × denomination), **Handovers** and
+**Cash income** (handovers + final count − opening balance; the cash row of the income sheet refers to it; module
+`cash_register`), **Reconciliation** (the configured checks; difference, % and OK are formulas), **Taxes**
 (VAT on income vs. VAT on expenses per rate, SUMIFS over both tables) and **Surplus** (this and the previous events,
 allocations per pot). Rejected expenses are left out. Sales counts (POS) follow with the sales reconciliation. Not
 yet: attaching the workbook to the event at the closing decision.

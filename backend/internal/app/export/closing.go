@@ -40,7 +40,7 @@ func closingSheets(data *store.ExportData, c *Closing, l Labels) []*xlsx.Sheet {
 	sheets := []*xlsx.Sheet{incomeSheet(c, l)}
 
 	if c.CashRegister {
-		sheets = append(sheets, cashSheet(c, l), handoversSheet(c, l))
+		sheets = append(sheets, cashSheet(c, l), handoversSheet(c, l), cashIncomeSheet(c, l))
 	}
 
 	if len(c.Checks) > 0 {
@@ -81,11 +81,74 @@ func incomeSheet(c *Closing, l Labels) *xlsx.Sheet {
 		})
 	}
 
-	if c.CashRegister && c.Register != nil && c.Register.CountedAt != nil {
+	if c.hasRegisterIncome() {
 		sheet.Rows = append(sheet.Rows, []any{
-			store.IncomeCash, l.CashRegister, nil, nil, c.Summary.RegisterIncome, c.DefaultRateBP,
+			store.IncomeCash, l.CashRegister, nil, nil, cashIncomeRef(l), c.DefaultRateBP,
 			nil, nil, int64(0), "",
 		})
+	}
+
+	return sheet
+}
+
+// The rows of the cash income sheet, as spreadsheet row numbers (row 1 is the header).
+const (
+	rowOpening = iota + 2
+	rowHandovers
+	rowFinalCount
+	rowCashIncome
+)
+
+func (c *Closing) counted() bool {
+	return c.Register != nil && c.Register.CountedAt != nil
+}
+
+// hasRegisterIncome follows closing.Summarize: the cash register has an income once there is a final count
+// or a handover.
+func (c *Closing) hasRegisterIncome() bool {
+	return c.CashRegister && (c.counted() || len(c.Handovers) > 0)
+}
+
+// cashIncomeRef points to the cash income of the cash income sheet.
+func cashIncomeRef(l Labels) xlsx.Formula {
+	return xlsx.Formula(fmt.Sprintf("'%s'!B%d", l.CashIncome, rowCashIncome))
+}
+
+// cashIncomeSheet derives the cash taken: handovers + final count − opening balance.
+func cashIncomeSheet(c *Closing, l Labels) *xlsx.Sheet {
+	sheet := &xlsx.Sheet{
+		Name: l.CashIncome, Table: l.CashIncomeTable,
+		Columns: []xlsx.Column{
+			{Name: l.Item, Width: widthName},
+			{Name: l.Amount, Kind: xlsx.Money, CompareWith: l.AppValue},
+			{Name: l.AppValue, Kind: xlsx.Money},
+		},
+	}
+
+	var (
+		opening, finalCount int64
+		finalCountCell      any = int64(0)
+	)
+
+	if c.Register != nil {
+		opening = c.Register.OpeningBalance
+	}
+
+	// A saved but unfinished count is not part of the income.
+	if c.counted() {
+		finalCount = c.Register.CountedTotal()
+		finalCountCell = xlsx.Formula(fmt.Sprintf("SUM(%s[%s])", l.CashTable, l.Amount))
+	}
+
+	sheet.Rows = [][]any{
+		{l.OpeningBalance, opening, opening},
+		{l.Handovers, xlsx.Formula(fmt.Sprintf("SUM(%s[%s])", l.HandoversTable, l.Amount)), c.Summary.Handovers},
+		{l.FinalCount, finalCountCell, finalCount},
+	}
+
+	if c.hasRegisterIncome() {
+		income := xlsx.Formula(fmt.Sprintf("B%d+B%d-B%d", rowHandovers, rowFinalCount, rowOpening))
+		sheet.Rows = append(sheet.Rows, []any{l.CashIncome, income, c.Summary.RegisterIncome})
 	}
 
 	return sheet
