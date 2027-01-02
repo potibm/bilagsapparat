@@ -25,6 +25,10 @@ const (
 	Integer
 )
 
+// Formula is a cell value that Excel computes, for a single cell of a column without its own Formula. Unlike
+// a column formula it is written as it is (no "@" expansion).
+type Formula string
+
 // Column is one column of a sheet's table.
 type Column struct {
 	Name  string
@@ -450,6 +454,8 @@ func writeValue(b *strings.Builder, ref string, kind Kind, style int, value any)
 	switch v := value.(type) {
 	case nil:
 		return
+	case Formula:
+		fmt.Fprintf(b, `<c r="%s" s="%d"><f>%s</f></c>`, ref, style, escape(string(v)))
 	case *string:
 		if v != nil {
 			writeValue(b, ref, kind, style, *v)

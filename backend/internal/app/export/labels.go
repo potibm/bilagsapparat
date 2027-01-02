@@ -22,6 +22,8 @@ type Labels struct {
 	Confirmed, Notes, Check, Left, Right, Difference             string
 	DifferencePct, Tolerance, OK, IncomeVAT, ExpenseVAT, Event   string
 	CashRegister                                                 string
+	CashIncome, CashIncomeTable, Item, AppValue                  string
+	OpeningBalance, FinalCount                                   string
 }
 
 //nolint:dupl // the same labels in two languages
@@ -48,6 +50,8 @@ var labels = map[string]Labels{
 		Check: "Check", Left: "Left", Right: "Right", Difference: "Difference", DifferencePct: "Difference %",
 		Tolerance: "Tolerance", OK: "OK", IncomeVAT: "VAT on income", ExpenseVAT: "VAT on expenses",
 		Event: "Event", CashRegister: "Cash register",
+		CashIncome: "Cash income", CashIncomeTable: "CashIncome", Item: "Item", AppValue: "App value",
+		OpeningBalance: "Opening balance", FinalCount: "Final count",
 	},
 	"de": {
 		Expenses: "Ausgaben", Categories: "Kategorien", Budget: "Budget",
@@ -71,6 +75,8 @@ var labels = map[string]Labels{
 		Check: "Prüfung", Left: "Links", Right: "Rechts", Difference: "Differenz", DifferencePct: "Differenz %",
 		Tolerance: "Toleranz", OK: "OK", IncomeVAT: "USt Einnahmen", ExpenseVAT: "Vorsteuer",
 		Event: "Event", CashRegister: "Kasse",
+		CashIncome: "Bareinnahme", CashIncomeTable: "Bareinnahme", Item: "Posten", AppValue: "Wert (App)",
+		OpeningBalance: "Anfangsbestand", FinalCount: "Schlusszählung",
 	},
 }
 
