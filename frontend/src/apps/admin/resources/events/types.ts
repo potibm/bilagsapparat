@@ -7,6 +7,7 @@ export interface Event {
   starts_at: string | null;
   ends_at: string | null;
   status: EventStatus;
+  is_active: boolean;
 }
 
 export const eventStatusChoices = [

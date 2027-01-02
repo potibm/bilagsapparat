@@ -26,6 +26,9 @@ type Event struct {
 	DecidedAt     *time.Time       `json:"decided_at"`
 	DecidedBy     *string          `json:"decided_by"`
 	LegacySummary *LegacySummary   `json:"legacy_summary" gorm:"serializer:json"`
+	// IsActive marks the event quick capture books on. As long as an event is open, exactly one is active
+	// (ensureActiveEvent); it is moved with ActivateEvent only.
+	IsActive bool `json:"is_active" gorm:"not null;default:false;uniqueIndex:idx_events_active,where:is_active AND deleted_at IS NULL"`
 	// ControlFigures are totals read off other systems for the checks (e.g. "pos_cash", "pos_card" from the
 	// POS), entered by hand. Minor units.
 	ControlFigures map[string]int64 `json:"control_figures" gorm:"serializer:json"`

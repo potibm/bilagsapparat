@@ -20,6 +20,10 @@ var (
 	ErrInUse = errors.New("record is still in use")
 	// ErrInvalidReference means a referenced record (category, event, budget item) does not exist.
 	ErrInvalidReference = errors.New("referenced record does not exist")
+	// ErrActiveEvent means the active event would be locked or deleted while another one is open.
+	ErrActiveEvent = errors.New("this is the active event; make another event active first")
+	// ErrActivateLocked means a locked event was to be made active.
+	ErrActivateLocked = errors.New("a locked event cannot be the active one")
 )
 
 const defaultPageSize = 25

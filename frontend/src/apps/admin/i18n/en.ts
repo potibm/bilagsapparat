@@ -40,6 +40,7 @@ export const en = {
         starts_at: "Starts on",
         ends_at: "Ends on",
         status: "Status",
+        is_active: "Active",
       },
     },
     "event-budget-items": {
@@ -123,6 +124,8 @@ export const en = {
   },
   app: {
     home: {
+      receipts_go_to: "New receipts go to",
+      no_active_event: "There is no open event: receipts cannot be captured.",
       title: "Overview",
       attention: "What needs attention",
       review_inbox: "Review inbox",
@@ -254,6 +257,9 @@ export const en = {
       applied_vendor: "E-invoice applied; new vendor “%{name}” created",
     },
     event: {
+      active: "Active event",
+      activate: "Make active",
+      activated: "New receipts now go to this event",
       budget: "Budget",
       closing: "Closing",
       statistics: "Statistics",
@@ -291,10 +297,11 @@ export const en = {
       create: "Create 1 budget item |||| Create %{smart_count} budget items",
     },
     capture: {
+      booked_on: "This receipt is for",
       title: "Capture receipt · %{event}",
       credit_note:
         "This is a credit note (refund): an admin records it as other income, not as an expense.",
-      saved: "Saved: %{amount} on %{item}",
+      saved: "Saved for %{event}: %{amount} on %{item}",
       with_receipt: " with receipt.",
       without_receipt: " — no receipt attached.",
       duplicate: "This file was uploaded before. An admin will check it.",

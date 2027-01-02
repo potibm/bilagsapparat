@@ -43,6 +43,7 @@ func (h *Handler) RegisterAdminRoutes(g *gin.RouterGroup) {
 	g.PUT("/events/:id", h.updateEvent)
 	g.DELETE("/events/:id", h.deleteEvent)
 	g.GET("/events/:id/rollover", h.getRollover)
+	g.POST("/events/:id/activate", h.activateEvent)
 	g.GET("/events/:id/export.xlsx", h.exportWorkbook)
 	g.GET("/events/:id/export.zip", h.exportZIP)
 	g.GET("/events/:id/closing", h.getClosing)
@@ -188,6 +189,8 @@ func (h *Handler) respondStoreError(c *gin.Context, err error) {
 		respondProblem(c, http.StatusNotFound, "Not found")
 	case errors.Is(err, store.ErrDuplicate):
 		respondProblem(c, http.StatusConflict, "An entry with this name or key already exists")
+	case errors.Is(err, store.ErrActiveEvent), errors.Is(err, store.ErrActivateLocked):
+		respondProblem(c, http.StatusConflict, err.Error())
 	case errors.Is(err, store.ErrInUse):
 		respondProblem(c, http.StatusConflict, "Still in use, cannot be deleted")
 	case errors.Is(err, store.ErrInvalidReference):

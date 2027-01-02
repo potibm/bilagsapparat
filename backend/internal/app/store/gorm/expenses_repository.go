@@ -481,16 +481,12 @@ func (s *Store) voidOne(ctx context.Context, document *Document, reason string) 
 	return translateError(s.db.WithContext(ctx).Save(document).Error)
 }
 
-// CaptureEvent is the event receipts are captured for: the running one, else the newest in planning, else
-// the newest being closed. Locked events never are. Returns ErrNotFound when there is none.
+// CaptureEvent is the event receipts are captured for: the active one. Returns ErrNotFound when there is none,
+// which is the case when all events are locked.
 func (s *Store) CaptureEvent(ctx context.Context) (*Event, error) {
 	var event Event
 
-	err := s.db.WithContext(ctx).
-		Where("status <> ?", EventStatusLocked).
-		Order(clauseStatusOrder).
-		Order("year DESC, id DESC").
-		First(&event).Error
+	err := s.db.WithContext(ctx).Where("is_active AND status <> ?", EventStatusLocked).First(&event).Error
 	if err != nil {
 		return nil, translateError(err)
 	}

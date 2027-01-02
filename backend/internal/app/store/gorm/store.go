@@ -110,6 +110,11 @@ func newStore(dsn string) (*Store, error) {
 		return nil, fmt.Errorf("failed to register audit callbacks: %w", err)
 	}
 
+	// Databases from before the mark have no active event yet.
+	if err := ensureActiveEvent(db); err != nil {
+		return nil, err
+	}
+
 	return s, nil
 }
 

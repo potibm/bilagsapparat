@@ -152,6 +152,8 @@ export type ExpenseAction = "review" | "reopen" | "pay" | "unpay";
 
 export interface AppDataProvider extends DataProvider {
   getRollover: (eventId: number | string) => Promise<RolloverResponse>;
+  // Makes the event the one quick capture books receipts on.
+  activateEvent: (eventId: number | string) => Promise<void>;
   applyRollover: (
     eventId: number | string,
     items: { master_budget_item_id: number; forecast_amount: number }[],
@@ -256,6 +258,12 @@ export const dataProvider: AppDataProvider = {
   getRollover: async (eventId) =>
     (await httpClient(`/api/admin/events/${eventId}/rollover`))
       .json as RolloverResponse,
+
+  activateEvent: async (eventId) => {
+    await httpClient(`/api/admin/events/${eventId}/activate`, {
+      method: "POST",
+    });
+  },
 
   applyRollover: async (eventId, items) =>
     (

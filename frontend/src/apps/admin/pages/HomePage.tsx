@@ -11,6 +11,7 @@ import {
 import PhotoCameraOutlined from "@mui/icons-material/PhotoCameraOutlined";
 import { isAdmin } from "../providers/permissions";
 import { MemberHome } from "./MemberHome";
+import type { Event } from "../resources/events/types";
 
 const filterLink = (filter: Record<string, unknown>, sort?: string) =>
   `/expenses?filter=${encodeURIComponent(JSON.stringify(filter))}` +
@@ -86,6 +87,31 @@ const UnreviewedHint = () => {
   );
 };
 
+// Where new receipts go; changed on the event page.
+export const ActiveEventHint = () => {
+  const translate = useTranslate();
+  const { data, isPending, error } = useGetList<Event>("events", {
+    pagination: { page: 1, perPage: 1 },
+    filter: { is_active: true },
+  });
+  // A failed request says nothing about the events: claim neither.
+  if (isPending || error) return null;
+  const event = data?.[0];
+
+  return (
+    <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+      {event ? (
+        <>
+          {translate("app.home.receipts_go_to")}{" "}
+          <Link to={`/events/${event.id}`}>{event.name}</Link>
+        </>
+      ) : (
+        translate("app.home.no_active_event")
+      )}
+    </Typography>
+  );
+};
+
 // Landing page: admins get the work queues, members their own overview.
 export const HomePage = () => {
   const { permissions, isPending } = usePermissions();
@@ -129,6 +155,7 @@ export const HomePage = () => {
           />
         </Stack>
         <UnreviewedHint />
+        <ActiveEventHint />
       </CardContent>
     </Card>
   );
