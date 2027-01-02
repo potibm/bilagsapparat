@@ -90,11 +90,12 @@ const UnreviewedHint = () => {
 // Where new receipts go; changed on the event page.
 export const ActiveEventHint = () => {
   const translate = useTranslate();
-  const { data, isPending } = useGetList<Event>("events", {
+  const { data, isPending, error } = useGetList<Event>("events", {
     pagination: { page: 1, perPage: 1 },
     filter: { is_active: true },
   });
-  if (isPending) return null;
+  // A failed request says nothing about the events: claim neither.
+  if (isPending || error) return null;
   const event = data?.[0];
 
   return (

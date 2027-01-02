@@ -137,6 +137,10 @@ func activateNewest(ctx context.Context, db *store.Store) error {
 		return err
 	}
 
+	if len(events) == 0 {
+		return nil
+	}
+
 	if _, err := db.ActivateEvent(ctx, events[0].ID); err != nil {
 		return fmt.Errorf("activating event %d: %w", events[0].Year, err)
 	}

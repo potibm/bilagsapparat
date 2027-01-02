@@ -59,8 +59,9 @@ func (s *Store) CreateEvent(ctx context.Context, event *Event) error {
 	})
 }
 
-// UpdateEvent saves the event. The active mark is not changed by it, and the active event can only be
-// locked when no other event is open (ErrActiveEvent).
+// UpdateEvent saves the event. It does not take over the caller's active mark, but locking or reopening an
+// event can move the mark (see ensureActiveEvent). The active event can only be locked when no other event
+// is open (ErrActiveEvent).
 func (s *Store) UpdateEvent(ctx context.Context, event *Event) error {
 	return s.changeEvents(ctx, event, func(tx *gorm.DB) error {
 		var current Event
