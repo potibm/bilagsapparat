@@ -1,5 +1,5 @@
-import { defaultTheme } from "react-admin";
-import type { ThemeOptions } from "@mui/material";
+import { defaultDarkTheme, defaultTheme } from "react-admin";
+import type { Theme, ThemeOptions } from "@mui/material";
 
 // Brand accent #00FF88 (the logo colour). On white it is far too light for text (1.3:1), so in the light
 // theme mint is only ever a surface — app bar, contained buttons, active menu item — always with ink on
@@ -14,8 +14,33 @@ export const brand = {
   tintDark: "#10291D",
 };
 
+// react-admin lets the page grow with its widest table, so on a phone the whole page was wider than the
+// screen. There the table scrolls inside its own box instead.
+const phoneComponents: ThemeOptions["components"] = {
+  RaLayout: {
+    styleOverrides: {
+      root: ({ theme }: { theme: Theme }) => ({
+        [theme.breakpoints.down("md")]: {
+          minWidth: 0,
+          "& .RaLayout-content": { minWidth: 0 },
+        },
+      }),
+    },
+  },
+  RaList: {
+    styleOverrides: {
+      root: ({ theme }: { theme: Theme }) => ({
+        [theme.breakpoints.down("md")]: {
+          "& .RaList-main": { minWidth: 0 },
+          "& .RaList-content": { overflowX: "auto" },
+        },
+      }),
+    },
+  },
+};
+
 const sharedComponents: ThemeOptions["components"] = {
-  ...defaultTheme.components,
+  ...phoneComponents,
   MuiButton: {
     styleOverrides: {
       root: {
@@ -56,6 +81,7 @@ export const MyTheme: ThemeOptions = {
     success: { main: brand.success },
   },
   components: {
+    ...defaultTheme.components,
     ...sharedComponents,
     MuiButton: {
       ...sharedComponents?.MuiButton,
@@ -94,9 +120,9 @@ export const MyTheme: ThemeOptions = {
 };
 
 export const MyDarkTheme: ThemeOptions = {
-  ...defaultTheme,
+  ...defaultDarkTheme,
   palette: {
-    ...defaultTheme.palette,
+    ...defaultDarkTheme.palette,
     mode: "dark",
     primary: {
       main: brand.mint,
@@ -123,7 +149,10 @@ export const MyDarkTheme: ThemeOptions = {
     success: { main: brand.mint },
   },
   components: {
+    ...defaultDarkTheme.components,
     ...sharedComponents,
+    // The form toolbar is fixed to the bottom of a phone screen; give it the surface colour.
+    RaToolbar: { styleOverrides: { root: { backgroundColor: "#131D19" } } },
     MuiAppBar: {
       styleOverrides: {
         root: {

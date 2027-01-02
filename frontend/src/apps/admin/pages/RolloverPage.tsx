@@ -129,79 +129,81 @@ export const RolloverPage = () => {
                 event: data.previous_event.name,
               })}
             </Typography>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell padding="checkbox" />
-                  <TableCell>{translate("app.rollover.item")}</TableCell>
-                  <TableCell align="right">
-                    {translate("app.rollover.previous_forecast")}
-                  </TableCell>
-                  <TableCell align="right">
-                    {translate("app.rollover.previous_actual")}
-                  </TableCell>
-                  <TableCell align="right">
-                    {translate("app.rollover.forecast", {
-                      currency: locale.currency,
-                    })}
-                  </TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {data.items.map((item) => {
-                  const row = selection[item.master_budget_item_id];
-                  return (
-                    <TableRow key={item.master_budget_item_id}>
-                      <TableCell padding="checkbox">
-                        <Checkbox
-                          checked={!item.already_planned && row?.checked}
-                          disabled={item.already_planned}
-                          onChange={(e) =>
-                            update(item.master_budget_item_id, {
-                              checked: e.target.checked,
-                            })
-                          }
-                        />
-                      </TableCell>
-                      <TableCell>
-                        {item.name}
-                        {item.already_planned && (
-                          <Typography
-                            component="span"
-                            variant="caption"
-                            color="text.secondary"
-                          >
-                            {" "}
-                            {translate("app.rollover.already_planned")}
-                          </Typography>
-                        )}
-                      </TableCell>
-                      <TableCell align="right">
-                        {money(item.previous_forecast)}
-                      </TableCell>
-                      <TableCell align="right">
-                        {money(item.previous_actual)}
-                      </TableCell>
-                      <TableCell align="right">
-                        <TextField
-                          type="number"
-                          size="small"
-                          value={row?.forecast ?? ""}
-                          disabled={item.already_planned || !row?.checked}
-                          onChange={(e) =>
-                            update(item.master_budget_item_id, {
-                              forecast: e.target.value,
-                            })
-                          }
-                          slotProps={{ htmlInput: { step: 0.01, min: 0 } }}
-                          sx={{ width: 140 }}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+            <Box sx={{ overflowX: "auto" }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell padding="checkbox" />
+                    <TableCell>{translate("app.rollover.item")}</TableCell>
+                    <TableCell align="right">
+                      {translate("app.rollover.previous_forecast")}
+                    </TableCell>
+                    <TableCell align="right">
+                      {translate("app.rollover.previous_actual")}
+                    </TableCell>
+                    <TableCell align="right">
+                      {translate("app.rollover.forecast", {
+                        currency: locale.currency,
+                      })}
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {data.items.map((item) => {
+                    const row = selection[item.master_budget_item_id];
+                    return (
+                      <TableRow key={item.master_budget_item_id}>
+                        <TableCell padding="checkbox">
+                          <Checkbox
+                            checked={!item.already_planned && row?.checked}
+                            disabled={item.already_planned}
+                            onChange={(e) =>
+                              update(item.master_budget_item_id, {
+                                checked: e.target.checked,
+                              })
+                            }
+                          />
+                        </TableCell>
+                        <TableCell>
+                          {item.name}
+                          {item.already_planned && (
+                            <Typography
+                              component="span"
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              {" "}
+                              {translate("app.rollover.already_planned")}
+                            </Typography>
+                          )}
+                        </TableCell>
+                        <TableCell align="right">
+                          {money(item.previous_forecast)}
+                        </TableCell>
+                        <TableCell align="right">
+                          {money(item.previous_actual)}
+                        </TableCell>
+                        <TableCell align="right">
+                          <TextField
+                            type="number"
+                            size="small"
+                            value={row?.forecast ?? ""}
+                            disabled={item.already_planned || !row?.checked}
+                            onChange={(e) =>
+                              update(item.master_budget_item_id, {
+                                forecast: e.target.value,
+                              })
+                            }
+                            slotProps={{ htmlInput: { step: 0.01, min: 0 } }}
+                            sx={{ width: 140 }}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </Box>
           </>
         )}
         <Box sx={{ mt: 2, display: "flex", gap: 1 }}>

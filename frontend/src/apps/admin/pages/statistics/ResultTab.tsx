@@ -1,5 +1,6 @@
 import { useTranslate } from "react-admin";
 import {
+  Box,
   Table,
   TableBody,
   TableCell,
@@ -87,60 +88,65 @@ export const ResultTab = ({ statistics }: { statistics: Statistics }) => {
         </ComposedChart>
       </ChartBox>
 
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>{translate("app.statistics.event")}</TableCell>
-            <TableCell align="right">
-              {translate("app.statistics.result.income")}
-            </TableCell>
-            <TableCell align="right">
-              {translate("app.statistics.result.expenses")}
-            </TableCell>
-            <TableCell align="right">
-              {translate("app.statistics.result.surplus")}
-            </TableCell>
-            {pots.map((pot) => (
-              <TableCell key={pot} align="right">
-                {labels.pot(pot)}
+      <Box sx={{ overflowX: "auto" }}>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>{translate("app.statistics.event")}</TableCell>
+              <TableCell align="right">
+                {translate("app.statistics.result.income")}
               </TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {events.map((event) => {
-            const { previous } = event;
-            return (
-              <TableRow key={event.id}>
-                <TableCell>{event.name}</TableCell>
-                <TableCell align="right">
-                  {event.has_income ? money(event.income) : "—"}
-                  {event.has_income && previous?.has_income && (
-                    <Change current={event.income} previous={previous.income} />
-                  )}
+              <TableCell align="right">
+                {translate("app.statistics.result.expenses")}
+              </TableCell>
+              <TableCell align="right">
+                {translate("app.statistics.result.surplus")}
+              </TableCell>
+              {pots.map((pot) => (
+                <TableCell key={pot} align="right">
+                  {labels.pot(pot)}
                 </TableCell>
-                <TableCell align="right">
-                  {money(event.expenses)}
-                  <Change
-                    current={event.expenses}
-                    previous={previous?.expenses}
-                  />
-                </TableCell>
-                <TableCell align="right">
-                  {event.has_income ? money(event.surplus) : "—"}
-                </TableCell>
-                {pots.map((pot) => (
-                  <TableCell key={pot} align="right">
-                    {event.allocations?.[pot] !== undefined
-                      ? money(event.allocations[pot])
-                      : "—"}
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {events.map((event) => {
+              const { previous } = event;
+              return (
+                <TableRow key={event.id}>
+                  <TableCell>{event.name}</TableCell>
+                  <TableCell align="right">
+                    {event.has_income ? money(event.income) : "—"}
+                    {event.has_income && previous?.has_income && (
+                      <Change
+                        current={event.income}
+                        previous={previous.income}
+                      />
+                    )}
                   </TableCell>
-                ))}
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+                  <TableCell align="right">
+                    {money(event.expenses)}
+                    <Change
+                      current={event.expenses}
+                      previous={previous?.expenses}
+                    />
+                  </TableCell>
+                  <TableCell align="right">
+                    {event.has_income ? money(event.surplus) : "—"}
+                  </TableCell>
+                  {pots.map((pot) => (
+                    <TableCell key={pot} align="right">
+                      {event.allocations?.[pot] !== undefined
+                        ? money(event.allocations[pot])
+                        : "—"}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </Box>
       <Typography variant="caption" color="text.secondary">
         {translate("app.closing.decision.no_income")}
       </Typography>
