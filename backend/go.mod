@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/MicahParks/keyfunc/v2 v2.1.0
 	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.83.3
-	github.com/brianvoe/gofakeit/v7 v7.20.5
+	github.com/brianvoe/gofakeit/v7 v7.20.8
 	github.com/getsentry/sentry-go v0.50.1
 	github.com/getsentry/sentry-go/gin v0.50.1
 	github.com/gin-contrib/cors v1.7.13
